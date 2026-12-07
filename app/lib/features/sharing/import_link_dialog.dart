@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -30,6 +33,8 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
   final _passwordController = TextEditingController();
 
   _ImportStep _currentStep = _ImportStep.input;
+  bool _downloadToLocalOnly = false;
+  String? _localDownloadDir;
   String? _targetFolderId;
   String _targetFolderName = 'My Drive';
   String? _errorMessage;
@@ -45,6 +50,18 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
     if (widget.initialUrl != null && widget.initialUrl!.isNotEmpty) {
       _urlController.text = widget.initialUrl!;
     }
+    _initDefaultDownloadsDir();
+  }
+
+  Future<void> _initDefaultDownloadsDir() async {
+    try {
+      final dir = await getDownloadsDirectory();
+      if (dir != null && mounted) {
+        setState(() {
+          _localDownloadDir = dir.path;
+        });
+      }
+    } catch (_) {}
   }
 
   @override
@@ -99,12 +116,22 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
     });
 
     final password = _passwordController.text.trim().isNotEmpty ? _passwordController.text.trim() : null;
+    final localDir = _downloadToLocalOnly ? _localDownloadDir : null;
+
+    if (_downloadToLocalOnly && (localDir == null || localDir.isEmpty)) {
+      setState(() {
+        _errorMessage = 'Please select a local folder to save the downloaded file(s).';
+        _currentStep = _ImportStep.error;
+      });
+      return;
+    }
 
     try {
       await ref.read(shareServiceProvider).importShareLink(
         url,
         password: password,
         targetFolderId: _targetFolderId,
+        localDownloadDir: localDir,
         onConfirm: (totalSize, speedBytesPerSec) async {
           if (_isCancelled || !mounted) return false;
 
@@ -127,10 +154,16 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
 
       if (mounted) {
         Navigator.of(context).pop();
-        ref.invalidate(folderContentsProvider);
+        if (!_downloadToLocalOnly) {
+          ref.invalidate(folderContentsProvider);
+        }
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Successfully imported shared items to your drive.'),
+          SnackBar(
+            content: Text(
+              _downloadToLocalOnly
+                  ? 'Downloaded directly to $localDir'
+                  : 'Successfully imported shared items to your drive.',
+            ),
             backgroundColor: Colors.green,
           ),
         );
@@ -230,42 +263,94 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Import to:',
-                  style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
+            const SizedBox(height: 14),
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment<bool>(
+                  value: false,
+                  icon: Icon(Icons.cloud_done_outlined, size: 16),
+                  label: Text('Cloud Drive', style: TextStyle(fontSize: 12)),
                 ),
-                TextButton.icon(
-                  icon: Icon(Icons.folder_open, size: 16, color: colorScheme.primary),
-                  label: Text(
-                    _targetFolderName,
-                    style: TextStyle(color: colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () async {
-                    final pickedId = await showDialog<String>(
-                      context: context,
-                      builder: (ctx) => const FolderPickerDialog(
-                        title: 'Select Destination Folder',
-                      ),
-                    );
-                    if (pickedId != null) {
-                      setState(() {
-                        if (pickedId == '__root__') {
-                          _targetFolderId = null;
-                          _targetFolderName = 'My Drive';
-                        } else {
-                          _targetFolderId = pickedId;
-                          _resolveFolderName(pickedId);
-                        }
-                      });
-                    }
-                  },
+                ButtonSegment<bool>(
+                  value: true,
+                  icon: Icon(Icons.download_for_offline_outlined, size: 16),
+                  label: Text('Local Disk Only', style: TextStyle(fontSize: 12)),
                 ),
               ],
+              selected: {_downloadToLocalOnly},
+              onSelectionChanged: (val) {
+                setState(() {
+                  _downloadToLocalOnly = val.first;
+                });
+              },
             ),
+            const SizedBox(height: 12),
+            if (!_downloadToLocalOnly)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Import to:',
+                    style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
+                  ),
+                  TextButton.icon(
+                    icon: Icon(Icons.folder_open, size: 16, color: colorScheme.primary),
+                    label: Text(
+                      _targetFolderName,
+                      style: TextStyle(color: colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold),
+                    ),
+                    onPressed: () async {
+                      final pickedId = await showDialog<String>(
+                        context: context,
+                        builder: (ctx) => const FolderPickerDialog(
+                          title: 'Select Destination Folder',
+                        ),
+                      );
+                      if (pickedId != null) {
+                        setState(() {
+                          if (pickedId == '__root__') {
+                            _targetFolderId = null;
+                            _targetFolderName = 'My Drive';
+                          } else {
+                            _targetFolderId = pickedId;
+                            _resolveFolderName(pickedId);
+                          }
+                        });
+                      }
+                    },
+                  ),
+                ],
+              )
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Save to PC:',
+                    style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
+                  ),
+                  Flexible(
+                    child: TextButton.icon(
+                      icon: Icon(Icons.computer, size: 16, color: colorScheme.primary),
+                      label: Text(
+                        _localDownloadDir != null
+                            ? _localDownloadDir!.split(Platform.pathSeparator).where((s) => s.isNotEmpty).last
+                            : 'Choose Folder...',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: () async {
+                        final dirPath = await FilePicker.getDirectoryPath();
+                        if (dirPath != null && mounted) {
+                          setState(() {
+                            _localDownloadDir = dirPath;
+                          });
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
           ],
         );
 
@@ -331,7 +416,7 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
         final sizeStr = _formatBytes(_totalSize);
         final double speedMb = _speedBytesPerSec / (1024 * 1024);
         final speedStr = '${speedMb.toStringAsFixed(1)} MB/s';
-        final double totalTransferred = _totalSize.toDouble() * 2;
+        final double totalTransferred = _downloadToLocalOnly ? _totalSize.toDouble() : _totalSize.toDouble() * 2;
         final double durationSec = _speedBytesPerSec > 0 ? totalTransferred / _speedBytesPerSec : 0;
         final int durationMin = (durationSec / 60).ceil();
         final durationStr = '$durationMin minute${durationMin == 1 ? "" : "s"}';
@@ -341,12 +426,19 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Importing this shared item will download and re-encrypt the data to your storage channel.',
+              _downloadToLocalOnly
+                  ? 'Downloading directly to your local folder ($_localDownloadDir). No cloud re-upload will occur.'
+                  : 'Importing this shared item will download and re-encrypt the data to your storage channel.',
               style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 14),
             _buildDetailRow('Total Size:', sizeStr),
-            _buildDetailRow('Internet Data Cost:', '${_formatBytes(_totalSize * 2)} (Download + Upload)'),
+            _buildDetailRow(
+              'Internet Data Cost:',
+              _downloadToLocalOnly
+                  ? '$sizeStr (Download Only)'
+                  : '${_formatBytes(_totalSize * 2)} (Download + Upload)',
+            ),
             _buildDetailRow('Measured Speed:', speedStr),
             _buildDetailRow('Estimated Time:', durationStr),
           ],
@@ -365,7 +457,9 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  'Importing share and re-encrypting chunks to your storage...',
+                  _downloadToLocalOnly
+                      ? 'Downloading and decrypting directly to local disk...'
+                      : 'Importing share and re-encrypting chunks to your storage...',
                   style: TextStyle(color: colorScheme.onSurface, fontSize: 13),
                 ),
               ),
@@ -401,7 +495,10 @@ class _ImportLinkDialogState extends ConsumerState<ImportLinkDialog> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: _startImportFlow,
-            child: const Text('Import', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              _downloadToLocalOnly ? 'Download' : 'Import',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ];
 

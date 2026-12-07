@@ -144,7 +144,7 @@ class _MediaPlayerScreenState extends ConsumerState<MediaPlayerScreen> {
 
     try {
       final kekBytes = ref.read(masterKeyProvider);
-      if (kekBytes == null) {
+      if (widget.file.isEncrypted && kekBytes == null) {
         AppLogger.warning('MediaPlayerScreen: Vault is locked, prompting unlock');
         if (mounted) {
           setState(() {
@@ -178,6 +178,16 @@ class _MediaPlayerScreenState extends ConsumerState<MediaPlayerScreen> {
       
       newPlayer.stream.duration.listen((dur) {
         if (mounted) setState(() => _duration = dur);
+      });
+
+      newPlayer.stream.error.listen((err) {
+        AppLogger.error('MediaPlayerScreen player error: $err');
+        if (mounted && err.isNotEmpty) {
+          setState(() {
+            _error = err;
+            _isLoading = false;
+          });
+        }
       });
 
       newPlayer.stream.completed.listen((completed) {

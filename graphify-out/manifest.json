@@ -60,8 +60,8 @@
     "semantic_hash": "76c1956e682b1f24db95a0401ce4fe10"
   },
   "app/lib/core/logger.dart": {
-    "mtime": 1785160098.143178,
-    "ast_hash": "67288ad1ae6ea34628edab4e38ae29f9",
+    "mtime": 1795826769.3241432,
+    "ast_hash": "387c7e28b92212cbd19177e3177fe594",
     "semantic_hash": ""
   },
   "app/lib/core/providers.dart": {
@@ -115,8 +115,8 @@
     "semantic_hash": "dfe67d9fd6d968114d8abc76af1076f0"
   },
   "app/lib/core/utils/reset_helper.dart": {
-    "mtime": 1792484687.610744,
-    "ast_hash": "dbe8b8884a88501f0e70d684cab6e7b3",
+    "mtime": 1795824710.1669407,
+    "ast_hash": "492a1451370a8b0061a8f662b1d0e6b8",
     "semantic_hash": ""
   },
   "app/lib/core/widgets/aerodrive_logo.dart": {
@@ -145,8 +145,8 @@
     "semantic_hash": "da119727a2899a78f9ddde2ec66d957d"
   },
   "app/lib/data/db/database.dart": {
-    "mtime": 1794452998.736908,
-    "ast_hash": "c810db30bbc7cbed655a5a4dc3c653f7",
+    "mtime": 1795824710.2264972,
+    "ast_hash": "d5773138ffccdae06c370fdb8a10c92d",
     "semantic_hash": ""
   },
   "app/lib/data/db/tables.dart": {
@@ -250,12 +250,12 @@
     "semantic_hash": ""
   },
   "app/lib/domain/streaming/streaming_server.dart": {
-    "mtime": 1793713627.0647178,
-    "ast_hash": "01ab4448512fc081bbe37a3bf2c4a9da",
+    "mtime": 1795923366.4679267,
+    "ast_hash": "664962389dab10ee1e701b740ed4d57a",
     "semantic_hash": ""
   },
   "app/lib/domain/sync/config_sync_service.dart": {
-    "mtime": 1794489053.893988,
+    "mtime": 1794489267.4931552,
     "ast_hash": "56a5b0202299c8c08fe19875d19d6c88",
     "semantic_hash": ""
   },
@@ -280,8 +280,8 @@
     "semantic_hash": ""
   },
   "app/lib/domain/upload_queue_service.dart": {
-    "mtime": 1794452308.3603344,
-    "ast_hash": "77cd6f620f84f5cb0bcd5393af4b284a",
+    "mtime": 1795923427.097945,
+    "ast_hash": "d478b0228c5301d417d5432aee8ab52b",
     "semantic_hash": ""
   },
   "app/lib/domain/video_thumbnail_service.dart": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "app/lib/domain/webdav/webdav_server.dart": {
-    "mtime": 1794488841.6466627,
-    "ast_hash": "caef78859c16864e14fd969dfadd44f8",
+    "mtime": 1795923386.562175,
+    "ast_hash": "f83681d6992b1a60c6b7d341b365cdbd",
     "semantic_hash": ""
   },
   "app/lib/features/api/api_service.dart": {
@@ -330,13 +330,13 @@
     "semantic_hash": ""
   },
   "app/lib/features/drive/fullscreen_video_screen.dart": {
-    "mtime": 1793924317.9514134,
-    "ast_hash": "cba338ebd88bb0f6ccda77d04c52b87f",
+    "mtime": 1795923410.3102849,
+    "ast_hash": "cb712c12e42667697268c84ea93ba6c4",
     "semantic_hash": ""
   },
   "app/lib/features/drive/media_player_screen.dart": {
-    "mtime": 1794488841.6999595,
-    "ast_hash": "b60126ce1268114199385a5341b58675",
+    "mtime": 1795923407.769857,
+    "ast_hash": "2cc019f19e5610edb77e3fe5c8cda9f9",
     "semantic_hash": ""
   },
   "app/lib/features/drive/providers/drive_providers.dart": {
@@ -355,8 +355,8 @@
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/file_grid_item.dart": {
-    "mtime": 1794488841.787047,
-    "ast_hash": "0d38f96b21cb01fb457098186e817704",
+    "mtime": 1795923423.06835,
+    "ast_hash": "0d0f6a34044d81992823f89b3e7d7ca9",
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/file_list_item.dart": {
@@ -570,8 +570,8 @@
     "semantic_hash": ""
   },
   "app/lib/features/settings/backup_dialogs.dart": {
-    "mtime": 1793748642.692585,
-    "ast_hash": "0b204ef4e47f27e1a6cf405f7663ebc3",
+    "mtime": 1795824710.2512727,
+    "ast_hash": "4576b32ba80da5d72afc738b7eabd8ac",
     "semantic_hash": ""
   },
   "app/lib/features/settings/channels_screen.dart": {
@@ -670,8 +670,8 @@
     "semantic_hash": "a7a56f1d20e5e605d61f32207577b950"
   },
   "app/lib/features/sharing/import_link_dialog.dart": {
-    "mtime": 1794434178.5573997,
-    "ast_hash": "4f2e9b25302f0d203ff55383371ef6c5",
+    "mtime": 1795923510.8035262,
+    "ast_hash": "53794b39f6ff9cc2b1cf3d6ae2970761",
     "semantic_hash": ""
   },
   "app/lib/features/sharing/share_dialog.dart": {
@@ -680,8 +680,8 @@
     "semantic_hash": "bc80cbdeb8c6cad53506fdd7a1a827ac"
   },
   "app/lib/features/sharing/share_service.dart": {
-    "mtime": 1793751343.2939827,
-    "ast_hash": "d0e4ef4107c964be19365175475e0ac2",
+    "mtime": 1795923478.9063997,
+    "ast_hash": "e43a5e694999e775a41a23e713f8a421",
     "semantic_hash": ""
   },
   "app/lib/features/sharing/sharing_screen.dart": {
@@ -715,13 +715,13 @@
     "semantic_hash": "7ebfcafa41b379579883ca040d762510"
   },
   "app/lib/features/telegram/telegram_manager.dart": {
-    "mtime": 1792594552.282925,
-    "ast_hash": "7ae6a3b39105b826b2db8e6b0a6e51d0",
+    "mtime": 1795824710.2803452,
+    "ast_hash": "51eab7075cdedc7682b2a7118977d1a8",
     "semantic_hash": ""
   },
   "app/lib/features/telegram/telegram_service.dart": {
-    "mtime": 1794483714.3123143,
-    "ast_hash": "540eae9d55ab2ef569f4d911f617471b",
+    "mtime": 1795824710.3144853,
+    "ast_hash": "07d3cdf472065eb87418dc1aad83ff8b",
     "semantic_hash": ""
   },
   "app/lib/features/transfers/transfers_screen.dart": {
@@ -745,8 +745,8 @@
     "semantic_hash": ""
   },
   "app/lib/main.dart": {
-    "mtime": 1794441384.4106443,
-    "ast_hash": "dd7c3307a5c3f833cde64c71c91cca77",
+    "mtime": 1795826844.104588,
+    "ast_hash": "0ef2eb343aa61ed4887412b4bbfee4b4",
     "semantic_hash": ""
   },
   "app/lib/widgets/aerodrive_logo.dart": {
@@ -2990,8 +2990,8 @@
     "semantic_hash": ""
   },
   "docs/app.js": {
-    "mtime": 1793794410.5690582,
-    "ast_hash": "069feaed155f51197e9645287dc9cbe0",
+    "mtime": 1794578310.2536082,
+    "ast_hash": "c838ede77974956acb7867ed90d393af",
     "semantic_hash": ""
   },
   "website/app.js": {
@@ -3010,8 +3010,8 @@
     "semantic_hash": ""
   },
   "docs/index.html": {
-    "mtime": 1793800766.114087,
-    "ast_hash": "26aba5f7c9ec7c4ece97d502840ed999",
+    "mtime": 1794578011.0376256,
+    "ast_hash": "3ccaf93b57dd2003f4ea4c9e8c72eb30",
     "semantic_hash": ""
   },
   "website/assets/images/README.md": {
@@ -3157,6 +3157,11 @@
   "app/lib/features/drive/widgets/rename_item_dialog.dart": {
     "mtime": 1794480613.286521,
     "ast_hash": "d0636cbe30fd57ff07f88a464123a0b1",
+    "semantic_hash": ""
+  },
+  "app/lib/core/utils/app_storage_paths.dart": {
+    "mtime": 1795824411.9321525,
+    "ast_hash": "ce4c6621401969650a614ec987ec07fb",
     "semantic_hash": ""
   }
 }

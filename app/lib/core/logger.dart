@@ -42,6 +42,11 @@ abstract final class AppLogger {
     debugPrint('[INFO] $message');
   }
 
+  /// Logs a debug message.
+  static void debug(String message) {
+    debugPrint('[DEBUG] $message');
+  }
+
   /// Logs a warning message.
   static void warning(String message) {
     debugPrint('[WARNING] $message');
@@ -98,13 +103,26 @@ abstract final class AppLogger {
         if (downloadDir != null) {
           logDir = Directory('${downloadDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
         } else {
-          final appDir = await getApplicationDocumentsDirectory();
-          logDir = Directory('${appDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
+          try {
+            final appDir = await getApplicationDocumentsDirectory();
+            logDir = Directory('${appDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
+          } catch (_) {
+            final tempDir = await getTemporaryDirectory();
+            logDir = Directory('${tempDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
+          }
         }
       }
 
-      if (!await logDir.exists()) {
-        await logDir.create(recursive: true);
+      try {
+        if (!await logDir.exists()) {
+          await logDir.create(recursive: true);
+        }
+      } catch (_) {
+        final tempDir = await getTemporaryDirectory();
+        logDir = Directory('${tempDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
+        if (!await logDir.exists()) {
+          await logDir.create(recursive: true);
+        }
       }
 
       final timestamp = DateTime.now().millisecondsSinceEpoch;

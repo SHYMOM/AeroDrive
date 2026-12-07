@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/logger.dart';
 import '../../core/providers.dart';
 import '../../core/providers/repository_providers.dart';
+import '../../core/utils/app_storage_paths.dart';
 import '../../data/db/database.dart';
 import 'telegram_service.dart';
 
@@ -110,11 +111,8 @@ class TelegramManager extends StateNotifier<List<TelegramService>> {
 
     // Ensure TDLib database directory exists
     try {
-      final docDir = await getApplicationDocumentsDirectory();
-      final dbDir = Directory('${docDir.path}/AeroDrive/tdlib/$accountId');
-      if (!await dbDir.exists()) {
-        await dbDir.create(recursive: true);
-      }
+      final dbDir = await AppStoragePaths.getTdlibDirectory(accountId);
+      AppLogger.info('TDLib secondary client directory ready: ${dbDir.path}');
     } catch (e) {
       AppLogger.error('Failed to create TDLib db dir for $accountId', e);
     }
@@ -223,8 +221,7 @@ class TelegramManager extends StateNotifier<List<TelegramService>> {
     await Future.delayed(const Duration(milliseconds: 500));
 
     try {
-      final docDir = await getApplicationDocumentsDirectory();
-      final dbPath = Directory('${docDir.path}/AeroDrive/tdlib/$accountId');
+      final dbPath = await AppStoragePaths.getTdlibDirectory(accountId);
       if (await dbPath.exists()) {
         await dbPath.delete(recursive: true);
         AppLogger.info('Deleted database directory for $accountId');

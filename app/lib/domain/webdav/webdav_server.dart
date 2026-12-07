@@ -923,15 +923,37 @@ class WebDavServer {
         final telegram = telegramManager.getClient(targetAccountId);
         Map<String, dynamic> msg;
         try {
-          msg = await telegram.getMessage(chunk.channelId!, chunk.messageId!);
+          final res = await telegram.getMessage(chunk.channelId!, chunk.messageId!);
+          if (res['@type'] != 'error') {
+            msg = res;
+          } else {
+            throw Exception('getMessage error');
+          }
         } catch (_) {
           await telegram.openChat(chunk.channelId!);
           final msgs = await telegram.getMessages(chunk.channelId!, [chunk.messageId!]);
           final list = msgs['messages'] as List<dynamic>?;
-          if (list != null && list.isNotEmpty && list.first != null) {
+          if (list != null && list.isNotEmpty && list.first != null && list.first['@type'] != 'error') {
             msg = list.first as Map<String, dynamic>;
           } else {
-            throw Exception("Chunk message ${chunk.messageId} not found");
+            final history = await telegram.sendRequest({
+              '@type': 'getChatHistory',
+              'chat_id': chunk.channelId!,
+              'from_message_id': chunk.messageId!,
+              'offset': -2,
+              'limit': 5,
+              'only_local': false,
+            });
+            final histList = history['messages'] as List<dynamic>?;
+            final match = histList?.firstWhere(
+              (m) => m != null && m['id'] == chunk.messageId!,
+              orElse: () => null,
+            );
+            if (match != null) {
+              msg = match as Map<String, dynamic>;
+            } else {
+              throw Exception("Chunk message ${chunk.messageId} not found");
+            }
           }
         }
 
@@ -1074,6 +1096,25 @@ class WebDavServer {
         return 'application/vnd.ms-excel';
       case 'xlsx':
         return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      case 'ppt':
+        return 'application/vnd.ms-powerpoint';
+      case 'pptx':
+        return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      case 'webp':
+        return 'image/webp';
+      case 'heic':
+      case 'heif':
+        return 'image/heic';
+      case 'mkv':
+        return 'video/x-matroska';
+      case 'mov':
+        return 'video/quicktime';
+      case 'avi':
+        return 'video/x-msvideo';
+      case 'flac':
+        return 'audio/flac';
+      case 'ogg':
+        return 'audio/ogg';
       case 'exe':
         return 'application/x-msdownload';
       default:
@@ -1105,6 +1146,9 @@ class WebDavServer {
   static late String _cacheDirPath;
   static int _streamingPort = 0;
   static final Map<String, String> _activeLocks = {};
+  static final HttpClient _streamingClient = HttpClient()
+    ..idleTimeout = const Duration(minutes: 5)
+    ..connectionTimeout = const Duration(seconds: 30);
 
   static Future<void> _serverWorker(_WorkerParams params) async {
     _tempDirPath = params.tempDirPath;
@@ -1453,9 +1497,8 @@ class WebDavServer {
     // 2. If StreamingServer is running, stream on-the-fly via loopback
     if (_streamingPort > 0) {
       try {
-        final client = HttpClient();
         final uri = Uri.parse('http://127.0.0.1:$_streamingPort/stream?id=$fileId');
-        final clientReq = await client.getUrl(uri);
+        final clientReq = await _streamingClient.getUrl(uri);
         if (rangeHeader != null) {
           clientReq.headers.add('range', rangeHeader);
         }

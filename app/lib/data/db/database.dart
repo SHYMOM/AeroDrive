@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/utils/app_storage_paths.dart';
 import 'tables.dart';
 
 part 'database.g.dart';
@@ -141,8 +142,7 @@ class AeroDriveDatabase extends _$AeroDriveDatabase {
 }
 
 LazyDatabase _openConnection() => LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = io.File(p.join(dbFolder.path, 'aerodrive.sqlite'));
+    final file = await AppStoragePaths.getDatabaseFile();
     return NativeDatabase.createInBackground(
       file,
       setup: (db) {

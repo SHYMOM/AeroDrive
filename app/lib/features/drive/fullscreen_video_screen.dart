@@ -123,6 +123,16 @@ class _FullscreenVideoScreenState extends ConsumerState<FullscreenVideoScreen> {
         if (mounted) setState(() => _duration = dur);
       });
 
+      player!.stream.error.listen((err) {
+        AppLogger.error('FullscreenVideoScreen player error: $err');
+        if (mounted && err.isNotEmpty) {
+          setState(() {
+            _error = err;
+            _isLoading = false;
+          });
+        }
+      });
+
       player!.stream.videoParams.listen((params) {
         if (mounted) {
           final w = params.w ?? 0;

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/providers.dart';
 import '../../core/providers/repository_providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/app_storage_paths.dart';
 import '../../data/db/database.dart';
 import '../../domain/ai/face_recognition_service.dart' hide FaceCluster;
 import '../../domain/ai/face_recognition_service.dart' show faceClustersProvider;
@@ -845,11 +846,10 @@ class TelegramSelfBackupDialog extends ConsumerWidget {
               if (me.containsKey('id')) {
                 final userId = me['id'];
                 
-                final dbFolder = await getApplicationDocumentsDirectory();
-                final dbPath = p.join(dbFolder.path, 'aerodrive.sqlite');
+                final dbFile = await AppStoragePaths.getDatabaseFile();
                 
-                if (await io.File(dbPath).exists()) {
-                   await telegram.uploadDocument(userId, dbPath);
+                if (await dbFile.exists()) {
+                   await telegram.uploadDocument(userId, dbFile.path);
                    if (!context.mounted) return;
                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Backup sent to Saved Messages!')));
                    return;

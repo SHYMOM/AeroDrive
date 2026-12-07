@@ -1,70 +1,116 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AeroDrive — Sovereign, Unlimited, Zero-Knowledge Cloud Storage</title>
+  <title>AeroDrive — Sovereign Cloud Storage. Mounted Like a Local Drive.</title>
   <meta name="description"
-    content="AeroDrive turns Telegram's infinite cloud infrastructure into a military-grade, zero-knowledge encrypted personal cloud drive with 4K streaming and AI photo clustering.">
-  <meta property="og:title" content="AeroDrive — Sovereign, Unlimited, Zero-Knowledge Cloud Storage">
+    content="AeroDrive turns Telegram MTProto into an unmetered, zero-knowledge encrypted desktop and mobile drive. Native WebDAV Z:\ mounting, AES-256-GCM hybrid encryption, 3-channel striping, $0 forever.">
+  <meta property="og:title" content="AeroDrive — Sovereign Cloud Storage. Mounted Like a Local Drive.">
   <meta property="og:description"
-    content="Zero monthly subscription. Infinite encrypted cloud storage powered by Telegram MTProto.">
+    content="Zero monthly subscription. Infinite encrypted cloud storage with native WebDAV Z:\ mounting and per-folder AES-256-GCM encryption.">
+  <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
-  <!-- Scroll Progress Bar -->
+  <!-- Top Scroll Progress -->
   <div id="scroll-progress" class="scroll-progress"></div>
 
-  <!-- Custom Cursor -->
-  <div id="cursor-dot" class="cursor-dot"></div>
-  <div id="cursor-ring" class="cursor-ring"></div>
-
-  <!-- Particle Canvas Background -->
+  <!-- Ambient Background Canvas -->
   <canvas id="particle-canvas" class="particle-canvas"></canvas>
 
-  <!-- Navigation -->
+  <!-- Architectural Blueprint Guide Lines -->
+  <div class="arch-guides" aria-hidden="true">
+    <div class="arch-guide-line guide-left"></div>
+    <div class="arch-guide-line guide-right"></div>
+  </div>
+
+  <!-- ===================== FLOATING DOCK NAVIGATION ===================== -->
   <header class="navbar" id="navbar">
-    <div class="container nav-inner">
-      <a href="#" class="brand">
-        <img id="nav-logo" src="assets/images/logo.svg" alt="AeroDrive Logo">
-        <span class="brand-text">AeroDrive</span>
-        <span class="brand-badge">PRO</span>
-      </a>
-
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#features" class="nav-link" data-section="features">Features</a></li>
-        <li><a href="#architecture" class="nav-link" data-section="architecture">Architecture</a></li>
-        <li><a href="#security" class="nav-link" data-section="security">Security Vault</a></li>
-        <li><a href="#calculator" class="nav-link" data-section="calculator">Savings Calculator</a></li>
-        <li><a href="#faq" class="nav-link" data-section="faq">FAQ</a></li>
-      </ul>
-
-      <div class="nav-actions">
-        <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer"
-          class="btn btn-secondary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-          </svg>
-          GitHub
+    <div class="container nav-shell">
+      <div class="nav-inner">
+        <a href="#" class="brand">
+          <span class="brand-logo-wrap">
+            <img id="nav-logo" src="assets/images/logo.svg" alt="AeroDrive Logo">
+          </span>
+          <span class="brand-text">AeroDrive</span>
+          <span class="brand-badge">v1.2</span>
         </a>
-        <a href="#download" class="btn btn-primary btn-glow open-download-modal">
-          Download Free
-        </a>
-        <!-- Mobile hamburger -->
-        <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+
+        <nav class="nav-center" aria-label="Primary Navigation">
+          <ul class="nav-links" id="nav-links">
+            <li><a href="#workbench" class="nav-link" data-section="workbench">Hybrid &amp; WebDAV</a></li>
+            <li><a href="#architecture" class="nav-link" data-section="architecture">Pipeline</a></li>
+            <li><a href="#features" class="nav-link" data-section="features">Workspace</a></li>
+            <li><a href="#security" class="nav-link" data-section="security">Specs</a></li>
+            <li><a href="#calculator" class="nav-link" data-section="calculator">Economics</a></li>
+            <li><a href="#faq" class="nav-link" data-section="faq">FAQ</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <!-- Interactive Command Palette Trigger (Ctrl + K) -->
+          <button id="cmd-palette-trigger" class="btn-cmd-trigger" aria-label="Open Command Palette">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="cmd-trigger-text">Quick Jump</span>
+            <kbd class="cmd-kbd">Ctrl K</kbd>
+          </button>
+
+          <!-- Live Theme Synchronizer (Sun / Moon) -->
+          <button id="theme-toggle" class="btn-theme-toggle" aria-label="Toggle Light and Dark Theme"
+            title="Switch between Obsidian Dark and Soft-Tonic Light">
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer"
+            class="btn btn-secondary nav-github-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+            </svg>
+            <span id="gh-stars">Star</span>
+          </a>
+
+          <a href="#download" class="btn btn-primary btn-glow open-download-modal">
+            <span>Download</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+
+          <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -73,242 +119,781 @@
   <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
   <nav class="mobile-nav" id="mobile-nav">
     <ul>
-      <li><a href="#features" class="mobile-nav-link">Features</a></li>
-      <li><a href="#architecture" class="mobile-nav-link">Architecture</a></li>
-      <li><a href="#security" class="mobile-nav-link">Security Vault</a></li>
-      <li><a href="#calculator" class="mobile-nav-link">Savings Calculator</a></li>
-      <li><a href="#faq" class="mobile-nav-link">FAQ</a></li>
-      <li><a href="#download" class="mobile-nav-link open-download-modal">Download Free</a></li>
+      <li><a href="#workbench" class="mobile-nav-link">Hybrid &amp; WebDAV</a></li>
+      <li><a href="#architecture" class="mobile-nav-link">5-Stage Pipeline</a></li>
+      <li><a href="#features" class="mobile-nav-link">OS Workspace</a></li>
+      <li><a href="#security" class="mobile-nav-link">Security Specs</a></li>
+      <li><a href="#calculator" class="mobile-nav-link">Rent Calculator</a></li>
+      <li><a href="#faq" class="mobile-nav-link">Engineering FAQ</a></li>
+      <li><a href="#download" class="mobile-nav-link open-download-modal">Download AeroDrive</a></li>
     </ul>
   </nav>
 
-  <!-- ===================== HERO SECTION ===================== -->
-  <section class="hero-section">
-    <!-- Animated radial glow mesh -->
+  <!-- ===================== HERO: EDITORIAL HEADER + 3D SPATIAL STUDIO ===================== -->
+  <section class="hero-section" id="hero">
     <div class="hero-glow-mesh"></div>
-    <!-- Grid overlay -->
     <div class="hero-grid-overlay"></div>
 
-    <div class="container hero-content">
-      <!-- Floating version badge -->
-      <div class="hero-version-badge reveal-hero" style="--delay:0ms">
-        <span class="hero-pill-dot"></span>
-        v1.0 · Open Source · Zero-Knowledge
-      </div>
+    <div class="container">
+      <!-- Top Editorial Split Header -->
+      <div class="hero-editorial-grid">
+        <div class="hero-headline-col">
+          <div class="hero-release-pill reveal-hero" style="--delay: 0ms">
+            <span class="hero-pill-dot"></span>
+            <span class="mono-tag">RELEASE v1.2</span>
+            <span class="pill-divider">/</span>
+            <span>Native WebDAV <code class="mono-inline">Z:\</code> &amp; Hybrid Crypto</span>
+          </div>
 
-      <h1 class="hero-title reveal-hero" style="--delay:150ms">
-        Infinite Cloud Storage.<br>
-        <span class="text-gradient">Zero Monthly Subscription.</span>
-      </h1>
-
-      <p class="hero-subtitle reveal-hero" style="--delay:300ms">
-        AeroDrive turns Telegram's global MTProto infrastructure into a sovereign, client-side encrypted cloud drive.
-        Enjoy unmetered storage, 3-channel striping, 4K streaming, and on-device AI gallery without paying big tech.
-      </p>
-
-      <div class="hero-cta reveal-hero" style="--delay:450ms">
-        <a href="#download" class="btn btn-primary btn-glow open-download-modal">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          Get AeroDrive for Desktop &amp; Mobile
-        </a>
-        <a href="#features" class="btn btn-secondary">
-          Explore Features
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </a>
-      </div>
-
-      <!-- Hero metrics strip -->
-      <div class="hero-metrics reveal-hero" style="--delay:600ms">
-        <div class="metric-item">
-          <span class="metric-value text-indigo">∞ Unlimited</span>
-          <span class="metric-label">Storage Capacity</span>
+          <h1 class="hero-title reveal-hero" style="--delay: 80ms">
+            Sovereign Cloud Storage.<br>
+            <span class="text-gradient-sky">Mounted Like a Local Drive.</span>
+          </h1>
         </div>
-        <div class="metric-sep"></div>
-        <div class="metric-item">
-          <span class="metric-value text-emerald">AES-256-GCM</span>
-          <span class="metric-label">End-to-End Encryption</span>
-        </div>
-        <div class="metric-sep"></div>
-        <div class="metric-item">
-          <span class="metric-value text-violet">3× Striped</span>
-          <span class="metric-label">Parallel Throughput</span>
-        </div>
-        <div class="metric-sep"></div>
-        <div class="metric-item">
-          <span class="metric-value">\$0 / month</span>
-          <span class="metric-label">Lifetime Cost</span>
+
+        <div class="hero-aside-col reveal-hero" style="--delay: 160ms">
+          <p class="hero-subtitle">
+            AeroDrive transforms Telegram's global MTProto infrastructure into an unmetered desktop and mobile file
+            system. Engineered with <strong>Per-Folder AES-256-GCM Encryption</strong>, <strong>Fast Native Stream
+              Mode</strong>, <strong>3-Channel Striping</strong>, and zero-driver <strong>WebDAV Loopback Mounting
+              (<code class="mono-inline">Z:\</code>)</strong>.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#download" class="btn btn-primary btn-glow open-download-modal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download AeroDrive</span>
+            </a>
+
+            <button class="btn btn-secondary" id="explode-toggle-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                <polyline points="2 17 12 22 22 17"></polyline>
+                <polyline points="2 12 12 17 22 12"></polyline>
+              </svg>
+              <span>Deconstruct 3D Stack</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Dual device frame mockup -->
-      <div class="hero-devices reveal-hero" style="--delay:750ms">
-        <!-- Desktop frame -->
-        <div class="device-frame device-desktop" data-tilt>
-          <div class="device-frame-chrome">
-            <div class="device-chrome-dots">
-              <span></span><span></span><span></span>
+      <!-- Interactive Studio Controls Bar -->
+      <div class="studio-toolbar reveal-hero" style="--delay: 240ms">
+        <div class="studio-toolbar-left">
+          <span class="pulse-dot"></span>
+          <span class="studio-toolbar-title">LIVE INTERACTIVE WORKSPACE SIMULATOR</span>
+          <span class="studio-toolbar-hint">Click any folder row or encryption pill below to interact</span>
+        </div>
+
+        <div class="studio-toolbar-right">
+          <div class="mini-view-toggle" role="tablist" aria-label="Preview Mode">
+            <button class="mini-tab-btn active" id="hero-view-html" role="tab" aria-selected="true">Interactive
+              3-Pane OS</button>
+            <button class="mini-tab-btn" id="hero-view-screen" role="tab" aria-selected="false">Desktop &amp; Mobile
+              Captures</button>
+          </div>
+
+          <div class="toggle-control-wrap">
+            <span class="explode-label">3D Exploded View</span>
+            <label class="switch-toggle" aria-label="Toggle exploded 3D layers">
+              <input type="checkbox" id="explode-checkbox">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Spatial Stage (Full Width 3-Pane Desktop Replica + Underlying Hardware Planes) -->
+      <div class="stage-3d-wrap reveal-hero" id="stage-3d-wrap" style="--delay: 320ms">
+        <div class="stage-3d" id="stage-3d">
+
+          <!-- LAYER 01 (BOTTOM): 3D Perspective Cryptographic Mesh & Hash Nodes -->
+          <div class="stage-layer stage-layer--bottom">
+            <canvas id="wireframe-canvas" class="wireframe-canvas"></canvas>
+            <div class="layer-tag">LAYER 01 // OBLIVIOUS MTPROTO STORAGE NODES &amp; DRIFT FTS5 INDEX</div>
+          </div>
+
+          <!-- LAYER 02 (MIDDLE): 3-Channel Striping Conduits & 127.0.0.1 WebDAV Bridge -->
+          <div class="stage-layer stage-layer--middle">
+            <div class="middle-crypto-card">
+              <div class="crypto-card-top">
+                <div class="crypto-card-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                    <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                    <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                  </svg>
+                  <span>WEBDAV LOOPBACK DAEMON // 127.0.0.1:49188 → MOUNTED AT Z:\</span>
+                </div>
+                <span class="crypto-status-pill">3× Parallel FFI Workers Active</span>
+              </div>
+
+              <div class="striping-lanes">
+                <div class="stripe-lane">
+                  <span class="lane-name">Channel 01</span>
+                  <div class="lane-bar-track">
+                    <div class="lane-bar-progress lane-p1"></div>
+                  </div>
+                  <span class="lane-dest">MTProto DC2 · 34.2 MB/s</span>
+                </div>
+                <div class="stripe-lane">
+                  <span class="lane-name">Channel 02</span>
+                  <div class="lane-bar-track">
+                    <div class="lane-bar-progress lane-p2"></div>
+                  </div>
+                  <span class="lane-dest">MTProto DC4 · 38.6 MB/s</span>
+                </div>
+                <div class="stripe-lane">
+                  <span class="lane-name">Channel 03</span>
+                  <div class="lane-bar-track">
+                    <div class="lane-bar-progress lane-p3"></div>
+                  </div>
+                  <span class="lane-dest">MTProto DC5 · 32.1 MB/s</span>
+                </div>
+              </div>
+
+              <div class="crypto-meta-footer">
+                <span>Ring Buffer: 50MB RAM Chunks</span>
+                <span>KDF: Argon2id (64MB, t=3)</span>
+                <span>Sync: Silent Stale-While-Revalidate</span>
+              </div>
             </div>
-            <div class="device-chrome-bar"></div>
+            <div class="layer-tag">LAYER 02 // 3-CHANNEL PARALLEL STRIPING &amp; LOCALHOST WEBDAV BRIDGE</div>
           </div>
-          <div class="device-screen">
-            <img src="assets/images/desktop-home.png" alt="AeroDrive Desktop Home Screen" loading="eager">
-          </div>
-          <div class="device-glow device-glow--desktop"></div>
-        </div>
 
-        <!-- Mobile frame -->
-        <div class="device-frame device-mobile" data-tilt>
-          <div class="device-mobile-notch"></div>
-          <div class="device-screen">
-            <img src="assets/images/android-home.png" alt="AeroDrive Android Home Screen" loading="eager">
+          <!-- LAYER 03 (TOP): Authentic 3-Pane AeroDrive Desktop OS Window -->
+          <div class="stage-layer stage-layer--top">
+            <div class="mini-app-window">
+              <!-- macOS / Desktop Window Chrome -->
+              <div class="mini-titlebar">
+                <div class="window-dots">
+                  <span class="dot-red"></span>
+                  <span class="dot-yellow"></span>
+                  <span class="dot-green"></span>
+                </div>
+
+                <div class="mini-search-omnibar">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <span>Search files, folders, or types...</span>
+                  <kbd>Ctrl + K</kbd>
+                </div>
+
+                <div class="mini-window-status">
+                  <span class="status-indicator-dot"></span>
+                  <span class="mono-tag">Z:\ Mounted</span>
+                </div>
+              </div>
+
+              <!-- View 1: Live Interactive 3-Pane AeroDrive Replica -->
+              <div class="mini-app-body" id="mini-app-interactive">
+                <!-- PANE 1: Left Navigation Sidebar -->
+                <div class="mini-sidebar">
+                  <div class="mini-upload-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2.5">
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>New / Upload</span>
+                  </div>
+
+                  <div class="mini-side-item active" data-pane="drive">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    </svg>
+                    <span>My Drive</span>
+                  </div>
+                  <div class="mini-side-item" data-pane="media">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>AI Media</span>
+                  </div>
+                  <div class="mini-side-item" data-pane="transfers">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="17 1 21 5 17 9"></polyline>
+                      <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                      <polyline points="7 23 3 19 7 15"></polyline>
+                      <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                    </svg>
+                    <span>Transfers</span>
+                  </div>
+                  <div class="mini-side-item" data-pane="links">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                    <span>Shared Links</span>
+                  </div>
+
+                  <div class="mini-drive-mount">
+                    <span class="mini-drive-letter">Z:</span>
+                    <div>
+                      <div class="mini-drive-title">Zero-Knowledge</div>
+                      <div class="mini-drive-sub">1.53 GB · ∞ Quota</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PANE 2: Center Workspace Canvas -->
+                <div class="mini-content">
+                  <!-- Quick Access Row -->
+                  <div class="mini-qa-row">
+                    <div class="mini-qa-card">
+                      <span class="qa-dot qa-amber"></span>
+                      <div>
+                        <div class="qa-name">Favorites</div>
+                        <div class="qa-count">Synced</div>
+                      </div>
+                    </div>
+                    <div class="mini-qa-card">
+                      <span class="qa-dot qa-indigo"></span>
+                      <div>
+                        <div class="qa-name">Images</div>
+                        <div class="qa-count">36 items</div>
+                      </div>
+                    </div>
+                    <div class="mini-qa-card">
+                      <span class="qa-dot qa-rose"></span>
+                      <div>
+                        <div class="qa-name">4K Videos</div>
+                        <div class="qa-count">22 items</div>
+                      </div>
+                    </div>
+                    <div class="mini-qa-card">
+                      <span class="qa-dot qa-emerald"></span>
+                      <div>
+                        <div class="qa-name">WebDAV Z:\</div>
+                        <div class="qa-count">127.0.0.1</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mini-content-bar">
+                    <div class="mini-breadcrumb">My Drive &gt; Active Vault Folders</div>
+                    <span class="mini-hint">Click any badge to toggle folder encryption policy</span>
+                  </div>
+
+                  <!-- Interactive Folder Rows -->
+                  <div class="mini-folder-list">
+                    <div class="mini-folder-row active-row" data-folder="Documents & Tax" data-size="42.8 GB"
+                      data-items="118 items" data-encrypted="true">
+                      <div class="mini-f-info">
+                        <svg class="folder-svg folder-violet" width="18" height="18" viewBox="0 0 24 24"
+                          fill="currentColor">
+                          <path
+                            d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                        </svg>
+                        <div>
+                          <div class="folder-title">Documents &amp; Tax</div>
+                          <div class="folder-sub">118 items · Synced with Z:\Documents</div>
+                        </div>
+                      </div>
+                      <span class="folder-size">42.8 GB</span>
+                      <button class="mode-badge enc" title="Click to toggle encryption mode">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>AES-256-GCM</span>
+                      </button>
+                    </div>
+
+                    <div class="mini-folder-row" data-folder="4K Movie Library" data-size="310.4 GB"
+                      data-items="22 items" data-encrypted="false">
+                      <div class="mini-f-info">
+                        <svg class="folder-svg folder-sky" width="18" height="18" viewBox="0 0 24 24"
+                          fill="currentColor">
+                          <path
+                            d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                        </svg>
+                        <div>
+                          <div class="folder-title">4K Movie Library</div>
+                          <div class="folder-sub">22 items · Instant 2MB Range Stream</div>
+                        </div>
+                      </div>
+                      <span class="folder-size">310.4 GB</span>
+                      <button class="mode-badge fast" title="Click to toggle encryption mode">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                        <span>Fast Native</span>
+                      </button>
+                    </div>
+
+                    <div class="mini-folder-row" data-folder="Research & Keys" data-size="14.2 GB" data-items="64 items"
+                      data-encrypted="true">
+                      <div class="mini-f-info">
+                        <svg class="folder-svg folder-emerald" width="18" height="18" viewBox="0 0 24 24"
+                          fill="currentColor">
+                          <path
+                            d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                        </svg>
+                        <div>
+                          <div class="folder-title">Research &amp; Keys</div>
+                          <div class="folder-sub">64 items · Argon2id Hardware Locked</div>
+                        </div>
+                      </div>
+                      <span class="folder-size">14.2 GB</span>
+                      <button class="mode-badge enc" title="Click to toggle encryption mode">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="2.5">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>AES-256-GCM</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mini-status-bar">
+                    <span class="status-indicator-dot"></span>
+                    <span>WebDAV Server listening on 127.0.0.1:49188 · FreeFileSync Verified</span>
+                  </div>
+                </div>
+
+                <!-- PANE 3: Right Contextual Inspector (Folder Info & Activity) -->
+                <div class="mini-inspector">
+                  <div class="inspector-header">Folder Info</div>
+                  <div class="inspector-preview-box">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" class="inspector-folder-glyph">
+                      <path
+                        d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                    </svg>
+                    <div class="inspector-item-name" id="insp-name">Documents &amp; Tax</div>
+                    <div class="inspector-item-sub" id="insp-meta">118 items · 42.8 GB</div>
+                  </div>
+
+                  <div class="inspector-kv-list">
+                    <div class="inspector-kv">
+                      <span>Policy</span>
+                      <strong id="insp-policy" class="text-emerald">AES-256-GCM</strong>
+                    </div>
+                    <div class="inspector-kv">
+                      <span>Mount Path</span>
+                      <code id="insp-path">Z:\Documents</code>
+                    </div>
+                    <div class="inspector-kv">
+                      <span>Striping</span>
+                      <strong>3× Channels</strong>
+                    </div>
+                    <div class="inspector-kv">
+                      <span>Local Cache</span>
+                      <strong>Drift FTS5</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- View 2: Authentic Desktop + Android Device Captures -->
+              <div class="mini-app-screenshot" id="mini-app-screenshot" style="display: none;">
+                <div class="captures-showcase-wrap">
+                  <div class="capture-desktop-card">
+                    <img src="assets/images/desktop-home.png" alt="AeroDrive Desktop Interface" loading="eager">
+                  </div>
+                  <div class="capture-mobile-card">
+                    <img src="assets/images/android-home.png" alt="AeroDrive Android Interface" loading="eager">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="layer-tag">LAYER 03 // ADAPTIVE 3-PANE DESKTOP &amp; MOBILE CLIENT (FLUTTER + C++ FFI)</div>
           </div>
-          <div class="device-mobile-home-bar"></div>
-          <div class="device-glow device-glow--mobile"></div>
+
         </div>
       </div>
+
+      <!-- Architectural Telemetry Bar (Replacing Generic Counters) -->
+      <div class="telemetry-strip reveal-hero" style="--delay: 400ms">
+        <div class="telemetry-cell">
+          <div class="telemetry-top">
+            <span class="telemetry-val metric-blue">3×</span>
+            <span class="telemetry-badge">PARALLEL MTPROTO</span>
+          </div>
+          <p class="telemetry-desc">Simultaneous chunk striping across three private Telegram storage channels.</p>
+        </div>
+
+        <div class="telemetry-cell">
+          <div class="telemetry-top">
+            <span class="telemetry-val metric-cyan">&lt; 50ms</span>
+            <span class="telemetry-badge">RANGE STREAMER</span>
+          </div>
+          <p class="telemetry-desc">Instant 4K video seek latency using 2MB sliding-window AES-CTR arithmetic.</p>
+        </div>
+
+        <div class="telemetry-cell">
+          <div class="telemetry-top">
+            <span class="telemetry-val metric-emerald">256-bit</span>
+            <span class="telemetry-badge">ZERO-KNOWLEDGE</span>
+          </div>
+          <p class="telemetry-desc">Memory-hard Argon2id key derivation with authenticated AES-GCM envelopes.</p>
+        </div>
+
+        <div class="telemetry-cell">
+          <div class="telemetry-top">
+            <span class="telemetry-val metric-amber">$0 / yr</span>
+            <span class="telemetry-badge">UNMETERED</span>
+          </div>
+          <p class="telemetry-desc">Permanent sovereign cloud capacity with zero monthly subscription tiers.</p>
+        </div>
+      </div>
+
     </div>
   </section>
 
-  <!-- ===================== PLATFORM STRIP ===================== -->
+  <!-- ===================== PLATFORM SUPPORT BAR ===================== -->
   <section class="platform-strip">
     <div class="container">
-      <p class="platform-strip-label">Available on all major platforms</p>
-      <div class="platform-strip-items">
-        <div class="platform-strip-item">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
-          </svg>
-          <div>
-            <div class="platform-strip-name">Windows</div>
-            <div class="platform-strip-ver">10 / 11 · x64</div>
-          </div>
+      <div class="platform-strip-grid">
+        <div class="platform-strip-lead">
+          <span class="mono-tag">// NATIVE BINARIES</span>
+          <strong>Cross-Platform Sovereignty</strong>
         </div>
-        <div class="platform-strip-divider"></div>
-        <div class="platform-strip-item">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M17.523 15.341a4.942 4.942 0 0 1-2.558.715 4.954 4.954 0 0 1-2.498-.673l-.043-.026-.043.026a4.954 4.954 0 0 1-2.498.673 4.942 4.942 0 0 1-2.558-.715C5.558 14.646 4.5 12.9 4.5 10.95c0-3.584 3.09-6.5 6.9-6.5h1.2c3.81 0 6.9 2.916 6.9 6.5 0 1.95-1.058 3.696-2.877 4.391zm-5.023-9.891c-3.231 0-5.9 2.5-5.9 5.5 0 1.65.9 3.15 2.4 3.9.3.15.6.25.9.3V13.1a.5.5 0 0 1 1 0v2.05c.3-.05.6-.15.9-.3 1.5-.75 2.4-2.25 2.4-3.9-.05-3-2.7-5.5-5.9-5.5h-.3c.1 0 .2 0 .3-.001l.1.001c-.033 0 0 0 .1 0zM12 2.25A.75.75 0 0 1 12.75 3v1.5a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 12 2.25zm4.5 1.629a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 0 1-1.062-1.061l1.06-1.06a.75.75 0 0 1 1.062 0zm-9 0a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.061L7.5 4.939a.75.75 0 0 1 0-1.06z" />
-          </svg>
-          <div>
-            <div class="platform-strip-name">Android</div>
-            <div class="platform-strip-ver">9+ · ARM64 APK</div>
+
+        <div class="platform-strip-items">
+          <div class="platform-strip-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
+            </svg>
+            <div>
+              <div class="platform-strip-name">Windows 10 / 11</div>
+              <div class="platform-strip-ver">x64 · Native Z:\ Mount</div>
+            </div>
           </div>
-        </div>
-        <div class="platform-strip-divider"></div>
-        <div class="platform-strip-item">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00.11.135 9.158 9.158 0 006.858 2.588c.17 0 .34-.003.512-.01 2.86-.126 5.158-1.336 6.738-3.272 1.45-1.773 2.027-4.18 1.586-6.738-.464-2.683-2.093-4.538-4.302-5.481-.37-.156-.73-.264-1.092-.334a4.792 4.792 0 00-2.707.389z" />
-          </svg>
-          <div>
-            <div class="platform-strip-name">Linux</div>
-            <div class="platform-strip-ver">Build from Source</div>
+
+          <div class="platform-strip-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.523 15.341a4.942 4.942 0 0 1-2.558.715 4.954 4.954 0 0 1-2.498-.673l-.043-.026-.043.026a4.954 4.954 0 0 1-2.498.673 4.942 4.942 0 0 1-2.558-.715C5.558 14.646 4.5 12.9 4.5 10.95c0-3.584 3.09-6.5 6.9-6.5h1.2c3.81 0 6.9 2.916 6.9 6.5 0 1.95-1.058 3.696-2.877 4.391zm-5.023-9.891c-3.231 0-5.9 2.5-5.9 5.5 0 1.65.9 3.15 2.4 3.9.3.15.6.25.9.3V13.1a.5.5 0 0 1 1 0v2.05c.3-.05.6-.15.9-.3 1.5-.75 2.4-2.25 2.4-3.9-.05-3-2.7-5.5-5.9-5.5h-.3c.1 0 .2 0 .3-.001l.1.001c-.033 0 0 0 .1 0zM12 2.25A.75.75 0 0 1 12.75 3v1.5a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 12 2.25zm4.5 1.629a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 0 1-1.062-1.061l1.06-1.06a.75.75 0 0 1 1.062 0zm-9 0a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.061L7.5 4.939a.75.75 0 0 1 0-1.06z" />
+            </svg>
+            <div>
+              <div class="platform-strip-name">Android 9+</div>
+              <div class="platform-strip-ver">ARM64 APK · StrongBox</div>
+            </div>
           </div>
-        </div>
-        <div class="platform-strip-divider"></div>
-        <div class="platform-strip-item">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 2.4a9.6 9.6 0 1 1 0 19.2A9.6 9.6 0 0 1 12 2.4zm0 2.4a7.2 7.2 0 1 0 0 14.4A7.2 7.2 0 0 0 12 4.8z" />
-          </svg>
-          <div>
-            <div class="platform-strip-name">Open Source</div>
-            <div class="platform-strip-ver">MIT License</div>
+
+          <div class="platform-strip-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00.11.135 9.158 9.158 0 006.858 2.588c.17 0 .34-.003.512-.01 2.86-.126 5.158-1.336 6.738-3.272 1.45-1.773 2.027-4.18 1.586-6.738-.464-2.683-2.093-4.538-4.302-5.481-.37-.156-.73-.264-1.092-.334a4.792 4.792 0 00-2.707.389z" />
+            </svg>
+            <div>
+              <div class="platform-strip-name">Linux &amp; macOS</div>
+              <div class="platform-strip-ver">gio mount · Finder WebDAV</div>
+            </div>
+          </div>
+
+          <div class="platform-strip-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            <div>
+              <div class="platform-strip-name">100% Open Source</div>
+              <div class="platform-strip-ver">MIT License · Audited</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== HOW IT WORKS ===================== -->
-  <section class="section how-it-works" id="how-it-works">
+  <!-- ===================== SECTION 01: HYBRID ENCRYPTION & WEBDAV WORKBENCH ===================== -->
+  <section class="section simulator-section" id="workbench">
     <div class="container">
-      <div class="section-header reveal-section">
-        <div class="section-tag">Simple by Design</div>
-        <h2 class="section-title">How AeroDrive Works</h2>
-        <p class="section-desc">Three steps from your device to the cloud — all zero-knowledge, all yours.</p>
+      <!-- Left-Aligned Editorial Header -->
+      <div class="editorial-section-head reveal-section">
+        <div class="editorial-index">01 // HYBRID CRYPTO &amp; OS MOUNTING</div>
+        <div class="editorial-head-split">
+          <h2 class="section-title">Per-Folder Encryption Meets Native WebDAV.</h2>
+          <p class="section-desc">
+            Keep military-grade <strong>AES-256-GCM encryption</strong> on by default for sensitive archives, or toggle
+            specific folders into <strong>Fast Native Stream Mode</strong> for zero-overhead media playback and
+            <strong>FreeFileSync</strong> local mirroring.
+          </p>
+        </div>
       </div>
 
-      <div class="how-steps">
-        <div class="how-step reveal-section" style="--delay:0ms">
-          <div class="how-step-number">01</div>
-          <div class="how-step-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
+      <div class="sim-grid reveal-section">
+        <!-- Workbench Card 1: Per-Folder Encryption Policy Simulator -->
+        <div class="sim-card">
+          <div class="sim-card-header">
+            <div class="sim-card-badge">INTERACTIVE POLICY ENGINE</div>
+            <h3 class="sim-card-title">Per-Folder Encryption Switcher</h3>
+            <p class="sim-card-desc">Test how AeroDrive routes chunks based on your folder's active policy.</p>
           </div>
-          <h3 class="how-step-title">Upload</h3>
-          <p class="how-step-desc">Drag, drop, or bulk-import any file. AeroDrive chunks it locally into optimized 50MB
-            segments — nothing leaves your device unencrypted.</p>
-        </div>
 
-        <div class="how-step-arrow reveal-section" style="--delay:100ms">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M5 12h14M12 5l7 7-7 7" />
-          </svg>
-        </div>
-
-        <div class="how-step reveal-section" style="--delay:200ms">
-          <div class="how-step-number">02</div>
-          <div class="how-step-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
+          <div class="sim-mode-toggle">
+            <button class="sim-toggle-btn active" id="sim-btn-zk">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Zero-Knowledge (AES-256-GCM)</span>
+            </button>
+            <button class="sim-toggle-btn" id="sim-btn-fast">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Fast Native Stream Mode</span>
+            </button>
           </div>
-          <h3 class="how-step-title">Encrypt</h3>
-          <p class="how-step-desc">Argon2id derives unique keys per chunk. AES-256-CTR encrypts each piece — producing
-            random noise that is completely opaque to any server.</p>
-        </div>
 
-        <div class="how-step-arrow reveal-section" style="--delay:300ms">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M5 12h14M12 5l7 7-7 7" />
-          </svg>
-        </div>
-
-        <div class="how-step reveal-section" style="--delay:400ms">
-          <div class="how-step-number">03</div>
-          <div class="how-step-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
+          <div class="sim-pipeline-visual" id="sim-pipeline">
+            <div class="pipe-node" id="pipe-input">
+              <span class="p-tag">SOURCE STREAM</span>
+              <span class="p-val">dataset_4k.tar</span>
+            </div>
+            <div class="pipe-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="pipe-node highlight" id="pipe-process">
+              <span class="p-tag">TRANSFORM</span>
+              <span class="p-val" id="pipe-algo-text">Argon2id + AES-GCM</span>
+            </div>
+            <div class="pipe-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="pipe-node" id="pipe-output">
+              <span class="p-tag">MTPROTO WIRE</span>
+              <span class="p-val" id="pipe-wire-text">Ciphertext (50MB)</span>
+            </div>
           </div>
-          <h3 class="how-step-title">Stream</h3>
-          <p class="how-step-desc">Access, play, or share any file instantly. 2MB sliding-window range requests decrypt
-            on-the-fly — stream a 20GB 4K movie with no full download.</p>
+
+          <div class="sim-explanation" id="sim-explanation">
+            <div class="sim-callout enc-callout">
+              <div class="sim-callout-svg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <div>
+                <strong>Zero-Knowledge Mode (Default):</strong> Master keys are derived via memory-hard Argon2id. Every
+                50MB chunk is sealed with a unique 96-bit IV and AES-256-GCM authentication tag. Telegram's servers see
+                only indistinguishable binary noise.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workbench Card 2: Cross-Platform WebDAV Native Mount -->
+        <div class="sim-card">
+          <div class="sim-card-header">
+            <div class="sim-card-badge">LOCALHOST LOOPBACK DAEMON</div>
+            <h3 class="sim-card-title">Native WebDAV Drive (<code class="mono-inline">Z:\</code>)</h3>
+            <p class="sim-card-desc">Bound strictly to <code>127.0.0.1:49188</code> for zero LAN exposure and instant
+              OS file manager integration.</p>
+          </div>
+
+          <div class="os-selector-tabs">
+            <button class="os-tab-btn active" data-os="win">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
+              </svg>
+              <span>Windows Explorer (Z:\)</span>
+            </button>
+            <button class="os-tab-btn" data-os="linux">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00.11.135 9.158 9.158 0 006.858 2.588c.17 0 .34-.003.512-.01 2.86-.126 5.158-1.336 6.738-3.272 1.45-1.773 2.027-4.18 1.586-6.738-.464-2.683-2.093-4.538-4.302-5.481-.37-.156-.73-.264-1.092-.334a4.792 4.792 0 00-2.707.389z" />
+              </svg>
+              <span>Linux (gio mount)</span>
+            </button>
+            <button class="os-tab-btn" data-os="mac">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 0.91-2.87-.93.04-2.02.63-2.67 1.39-.58.67-1.09 1.74-.96 2.78 1.04.08 2.11-.55 2.72-1.3" />
+              </svg>
+              <span>macOS Finder</span>
+            </button>
+          </div>
+
+          <div class="webdav-command-box">
+            <div class="cmd-label">CLI / Auto-Mount:</div>
+            <code class="cmd-code" id="webdav-cmd">net use Z: http://127.0.0.1:49188 /persistent:no</code>
+            <button class="btn-copy-cmd" id="btn-copy-webdav" title="Copy command">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <div class="webdav-features-grid">
+            <div class="w-feature-item">
+              <svg class="w-svg-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span><strong>MKCOL &amp; MOVE Atomic:</strong> Instant folder creation and rename in Windows
+                Explorer</span>
+            </div>
+            <div class="w-feature-item">
+              <svg class="w-svg-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span><strong>PROPPATCH &amp; LOCK:</strong> Preserves exact timestamps and plaintext byte lengths</span>
+            </div>
+            <div class="w-feature-item">
+              <svg class="w-svg-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span><strong>FreeFileSync Ready:</strong> Two-way mirror and batch delta sync verified</span>
+            </div>
+            <div class="w-feature-item">
+              <svg class="w-svg-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span><strong>Loopback Isolated:</strong> Bound to <code>127.0.0.1</code> with per-account port
+                scoping</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== FEATURES SECTION ===================== -->
+  <!-- ===================== SECTION 02: 5-STAGE STICKY SCROLLYTELLING PIPELINE ===================== -->
+  <section class="section arch-section" id="architecture">
+    <div class="container">
+      <div class="editorial-section-head reveal-section">
+        <div class="editorial-index">02 // ZERO-KNOWLEDGE DATA PIPELINE</div>
+        <div class="editorial-head-split">
+          <h2 class="section-title">Five Stages from Local RAM to Oblivious Cloud.</h2>
+          <p class="section-desc">
+            Scroll or click through each stage of the cryptographic lifecycle to inspect how AeroDrive slices, derives,
+            stripes, and streams multi-gigabyte files in real time.
+          </p>
+        </div>
+      </div>
+
+      <div class="scrolly-container">
+        <!-- Left: 5 Scrolling Lifecycle Steps -->
+        <div class="scrolly-steps">
+          <div class="scrolly-step active" data-step="1">
+            <div class="step-num-pill">STAGE 01</div>
+            <h3 class="step-heading">Local 50MB Ring-Buffer Chunking</h3>
+            <p class="step-body">Files are sliced in RAM into optimized 50MB segments without writing unencrypted temp
+              files to disk. Original file names, directory trees, and MIME signatures are isolated inside your local
+              Drift SQLite index.</p>
+            <div class="step-meta-tag">Memory-Mapped I/O · Zero-Copy Slicing</div>
+          </div>
+
+          <div class="scrolly-step" data-step="2">
+            <div class="step-num-pill">STAGE 02</div>
+            <h3 class="step-heading">Argon2id &amp; HKDF Key Derivation</h3>
+            <p class="step-body">Your 24-word BIP-39 seed passes through a 64MB memory-hard Argon2id matrix and HKDF
+              expander to generate a unique ephemeral key and 96-bit initialization vector for every individual chunk.
+            </p>
+            <div class="step-meta-tag">64MB RAM Matrix · GPU/ASIC Resistant</div>
+          </div>
+
+          <div class="scrolly-step" data-step="3">
+            <div class="step-num-pill">STAGE 03</div>
+            <h3 class="step-heading">Hybrid AES-256-GCM / Fast Bypass</h3>
+            <p class="step-body">Protected folders seal every chunk with hardware-accelerated AES-256-GCM authentication
+              tags. Folders set to Fast Native Mode bypass cipher wrapping for instant zero-overhead media streaming.
+            </p>
+            <div class="step-meta-tag">Hardware AES-NI · Per-Folder Inheritance</div>
+          </div>
+
+          <div class="scrolly-step" data-step="4">
+            <div class="step-num-pill">STAGE 04</div>
+            <h3 class="step-heading">3-Channel MTProto Parallel Striping</h3>
+            <p class="step-body">Consecutive chunks are dispatched across three dedicated private Telegram channels in
+              parallel via native C++ TDLib FFI bindings, saturating gigabit fiber connections.</p>
+            <div class="step-meta-tag">3× Concurrent C++ FFI Streams</div>
+          </div>
+
+          <div class="scrolly-step" data-step="5">
+            <div class="step-num-pill">STAGE 05</div>
+            <h3 class="step-heading">2MB Sliding-Window 4K Stream &amp; WebDAV</h3>
+            <p class="step-body">When scrubbing a 20GB 4K video or reading from <code>Z:\</code>, AeroDrive fetches only
+              the required 2MB byte range, calculates the exact AES counter offset in memory, and streams in under 50ms.
+            </p>
+            <div class="step-meta-tag">&lt; 50ms Seek Latency · HTTP 206 Partial Content</div>
+          </div>
+        </div>
+
+        <!-- Right: Sticky Morphing Telemetry Visualizer -->
+        <div class="scrolly-sticky">
+          <div class="sticky-viz-card" id="sticky-viz-card">
+            <div class="viz-card-topbar">
+              <span class="mono-tag" id="viz-stage-badge">PIPELINE INSPECTOR // STAGE 01</span>
+              <span class="viz-live-indicator">
+                <span class="pulse-dot"></span>
+                <span>LIVE TELEMETRY</span>
+              </span>
+            </div>
+
+            <div class="viz-graphic-area" id="viz-graphic-area">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <div class="viz-terminal">
+              <div class="term-header">
+                <div class="term-dots">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="term-title" id="term-title">AERODRIVE_TELEMETRY // STAGE_01</span>
+                <span class="term-status-pill">FFI STREAM OK</span>
+              </div>
+              <pre class="term-body" id="term-body"><code>[chunker] Initializing memory-mapped ring buffer...
+[chunker] Input: "Titan_4K_Archive.mkv" (21,474,836,480 bytes)
+[chunker] Generated 410 discrete 50MB segments
+[drift] Hash manifest recorded in SQLite FTS5 index (1.2ms)
+&gt;&gt; Ready for cryptographic transform...</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 03: NATIVE OS WORKSPACE SHOWCASE ===================== -->
   <section id="features" class="section features-section">
     <div class="container">
-      <div class="section-header reveal-section">
-        <div class="section-tag">Interactive Feature Showcase</div>
-        <h2 class="section-title">Built Like a Native OS Drive</h2>
-        <p class="section-desc">Explore how AeroDrive combines the elegance of modern desktop file managers with
-          revolutionary decentralized cryptographic storage.</p>
+      <div class="editorial-section-head reveal-section">
+        <div class="editorial-index">03 // CROSS-PLATFORM CLIENT</div>
+        <div class="editorial-head-split">
+          <h2 class="section-title">Designed Like a Native macOS &amp; Desktop Utility.</h2>
+          <p class="section-desc">
+            Switch between AeroDrive's core modules to see how the 3-pane desktop explorer, on-device ML Kit photo
+            gallery, 4K range streamer, and zero-knowledge vault work together.
+          </p>
+        </div>
       </div>
 
-      <!-- Feature pill segment tabs -->
+      <!-- Feature Segmented Control -->
       <div class="tab-container reveal-section">
         <div class="tab-pill-track">
           <button class="tab-btn active" data-tab="tab-drive">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
             </svg>
-            Cloud Drive &amp; Striping
+            <span>3-Pane Cloud Drive</span>
           </button>
           <button class="tab-btn" data-tab="tab-gallery">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -316,20 +901,20 @@
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
-            AI Smart Gallery
+            <span>On-Device AI Gallery</span>
           </button>
           <button class="tab-btn" data-tab="tab-stream">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="5 3 19 12 5 21 5 3" />
             </svg>
-            Instant 4K Streamer
+            <span>Instant 4K Streamer</span>
           </button>
           <button class="tab-btn" data-tab="tab-vault">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="11" width="18" height="11" rx="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            Zero-Knowledge Vault
+            <span>Zero-Knowledge Vault</span>
           </button>
         </div>
       </div>
@@ -342,43 +927,45 @@
             <img src="assets/images/file-manager.png" alt="AeroDrive File Manager Interface" loading="lazy">
           </div>
           <div class="feature-info">
-            <span class="feature-badge indigo">Parallel Cloud Engine</span>
-            <h3 class="feature-title">Multi-Channel Striping &amp; Unlimited Capacity</h3>
+            <span class="feature-badge blue">PARALLEL CLOUD ENGINE</span>
+            <h3 class="feature-title">Multi-Channel Striping &amp; Native WebDAV (<code class="mono-inline">Z:\</code>)
+            </h3>
             <ul class="feature-bullets">
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
                 <span><strong>Multi-Channel Striping:</strong> Large files are automatically split and distributed
-                  across three independent Telegram channels for accelerated parallel speeds and redundancy.</span>
+                  across three independent Telegram channels for accelerated parallel throughput.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>SQLite Drift &amp; FTS5:</strong> Instant full-text file search and offline caching with
-                  zero latency.</span>
+                <span><strong>Recursive Folder Tree Downloads:</strong> Mirrors full nested subfolder hierarchies
+                  directly into your local Downloads folder without forced zipping.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>WebDAV Network Drive <span style="font-size: 0.72rem; padding: 2px 7px; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); font-weight: 700; text-transform: uppercase; margin-left: 4px;">Roadmap / In Development</span>:</strong> Mount your encrypted AeroDrive as an actual drive letter (<code>Z:\</code>) in Windows File Explorer (coming in future release).</span>
+                <span><strong>Cross-Device Cloud State:</strong> Favorites, custom folder colors, and encryption
+                  policies sync automatically between Windows and Android via Telegram.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Smart Storage Cleaner:</strong> Deduplicates identical chunks with content-addressed
-                  SHA-256 hashes.</span>
+                <span><strong>Smart Deduplication:</strong> Content-addressed SHA-256 chunk hashing eliminates redundant
+                  uploads across your vault.</span>
               </li>
             </ul>
           </div>
@@ -393,33 +980,35 @@
             <img src="assets/images/android-gallery.png" alt="AeroDrive AI Smart Gallery" loading="lazy">
           </div>
           <div class="feature-info">
-            <span class="feature-badge violet">Private On-Device AI</span>
+            <span class="feature-badge cyan">PRIVATE ON-DEVICE AI</span>
             <h3 class="feature-title">Memories &amp; Face Recognition Without Cloud Spying</h3>
             <ul class="feature-bullets">
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>100% Local Inference:</strong> On-device face detection and semantic photo scene tags run strictly
-                  on your device using Google ML Kit.</span>
+                <span><strong>100% Local Inference:</strong> Face detection and semantic photo scene tags run strictly
+                  on your hardware using Google ML Kit.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Smart People Clusters:</strong> Automatically group memories of family and friends without leaking raw photos to any corporate server (pet clustering in development).</span>
+                <span><strong>Smart People &amp; Place Clusters:</strong> Automatically organize memories without ever
+                  exposing unencrypted photos to third-party servers.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Lossless Media &amp; EXIF Privacy:</strong> Back up original high-resolution photos and videos with client-side encrypted metadata (automatic EXIF sanitization in development).</span>
+                <span><strong>Lossless Media Backup:</strong> Preserve original camera RAWs, 4K60 videos, and encrypted
+                  EXIF metadata without compression.</span>
               </li>
             </ul>
           </div>
@@ -434,35 +1023,35 @@
             <img src="assets/images/android-files-view.png" alt="AeroDrive Instant 4K Media Streamer" loading="lazy">
           </div>
           <div class="feature-info">
-            <span class="feature-badge indigo">Cryptographic Stream Engine</span>
+            <span class="feature-badge blue">CRYPTOGRAPHIC STREAM ENGINE</span>
             <h3 class="feature-title">Instant Scrubbing in Multi-Gigabyte Encrypted Videos</h3>
             <ul class="feature-bullets">
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Sub-Chunk Decryption:</strong> AeroDrive streams encrypted video files directly from
-                  Telegram channels using 2MB sliding-window range requests.</span>
+                <span><strong>Sub-Chunk Range Decryption:</strong> Streams video files directly from Telegram channels
+                  using 2MB sliding-window HTTP range requests.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>AES-CTR Counter Arithmetic:</strong> Scrub anywhere in a 20GB 4K file in under 50ms
-                  without downloading the full video first.</span>
+                <span><strong>AES-CTR Counter Arithmetic:</strong> Seek to any timestamp in a 20GB 4K movie in under
+                  50ms without downloading the whole file first.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Random Frame Thumbnail Generator:</strong> Native video decoders automatically extract
-                  representative preview frames for every clip.</span>
+                <span><strong>Hardware Frame Thumbnails:</strong> Native decoders extract crisp preview thumbnails for
+                  your activity feed and media grid automatically.</span>
               </li>
             </ul>
           </div>
@@ -477,35 +1066,35 @@
             <img src="assets/images/android-home.png" alt="AeroDrive Security and Cryptography Vault" loading="lazy">
           </div>
           <div class="feature-info">
-            <span class="feature-badge emerald">Zero-Knowledge Security</span>
+            <span class="feature-badge emerald">ZERO-KNOWLEDGE SECURITY</span>
             <h3 class="feature-title">Mathematical Privacy Telegram Cannot Penetrate</h3>
             <ul class="feature-bullets">
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Argon2id Memory-Hard KDF:</strong> Your master encryption keys are derived with
-                  high-memory parameters immune to specialized GPU brute-force attacks.</span>
+                <span><strong>Argon2id Memory-Hard KDF:</strong> Master encryption keys are derived with high-memory
+                  parameters resistant to dedicated GPU cracking rigs.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>BIP-39 24-Word Recovery Phrase:</strong> Never lose your data. Recover your entire
-                  sovereign vault on any device using standard cryptographic mnemonics.</span>
+                <span><strong>BIP-39 24-Word Recovery Seed:</strong> Restore your entire sovereign vault and folder
+                  hierarchy on any new device using standard cryptographic mnemonics.</span>
               </li>
               <li>
                 <span class="bullet-check">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </span>
-                <span><strong>Oblivious Telegram Backend:</strong> Telegram only stores blind binary chunks named with
-                  cryptographic hashes. No file names, timestamps, or folder hierarchies are visible to Telegram.</span>
+                <span><strong>Oblivious Storage Backend:</strong> Telegram only stores opaque binary chunks named with
+                  random hashes—zero file names or folder trees are exposed.</span>
               </li>
             </ul>
           </div>
@@ -514,412 +1103,482 @@
     </div>
   </section>
 
-  <!-- ===================== ARCHITECTURE SECTION ===================== -->
-  <section id="architecture" class="section arch-section">
+  <!-- ===================== SECTION 04: ARCHITECTURAL BENTO MATRIX ===================== -->
+  <section id="security" class="section specs-section">
     <div class="container">
-      <div class="section-header reveal-section">
-        <div class="section-tag">Zero-Knowledge Pipeline</div>
-        <h2 class="section-title">How AeroDrive Protects Every Byte</h2>
-        <p class="section-desc">Click through the 5 cryptographic lifecycle steps that happen before any byte touches
-          the network.</p>
+      <div class="editorial-section-head reveal-section">
+        <div class="editorial-index">04 // SYSTEMS ENGINEERING</div>
+        <div class="editorial-head-split">
+          <h2 class="section-title">Built on Native C++ FFI, SQLite FTS5 &amp; Hardware Enclaves.</h2>
+          <p class="section-desc">
+            Every subsystem is engineered for native throughput, sub-2ms local indexing, and strict cryptographic
+            isolation.
+          </p>
+        </div>
       </div>
 
-      <!-- Horizontal scrollable stepper -->
-      <div class="flow-scroller">
-        <div class="flow-container">
-          <div class="flow-step-card active" data-step="0">
-            <span class="flow-step-num">Step 1</span>
-            <div class="flow-step-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-                <polyline points="10 9 9 9 8 9" />
+      <div class="bento-grid reveal-section">
+        <!-- Bento 1: C++ TDLib FFI Core (Wide Card) -->
+        <div class="spec-card spec-card--wide">
+          <div class="spec-card-header-row">
+            <div class="spec-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line>
+                <line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line>
+                <line x1="15" y1="20" x2="15" y2="23"></line>
+                <line x1="20" y1="9" x2="23" y2="9"></line>
+                <line x1="20" y1="14" x2="23" y2="14"></line>
+                <line x1="1" y1="9" x2="4" y2="9"></line>
+                <line x1="1" y1="14" x2="4" y2="14"></line>
               </svg>
             </div>
-            <h4 class="flow-step-title">Local File Chunking</h4>
-            <p class="flow-step-desc">Files are split locally into optimized 50MB chunks in RAM. Original file names and
-              MIME types are isolated.</p>
+            <div>
+              <h4 class="spec-title">C++ TDLib FFI Core Engine</h4>
+              <p class="spec-desc">Direct native C FFI bindings to Telegram's official TDLib library with custom
+                InputFile wrappers and zero-copy shared memory pages.</p>
+            </div>
           </div>
 
-          <div class="flow-connector">
-            <div class="flow-connector-line"></div>
-            <svg class="flow-connector-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
+          <div class="micro-channel-progress">
+            <div class="m-channel-row">
+              <span class="m-ch-badge">CH 01</span>
+              <div class="m-ch-track">
+                <div class="m-ch-fill ch-f1"></div>
+              </div>
+              <span class="m-ch-speed">32.4 MB/s</span>
+            </div>
+            <div class="m-channel-row">
+              <span class="m-ch-badge">CH 02</span>
+              <div class="m-ch-track">
+                <div class="m-ch-fill ch-f2"></div>
+              </div>
+              <span class="m-ch-speed">38.1 MB/s</span>
+            </div>
+            <div class="m-channel-row">
+              <span class="m-ch-badge">CH 03</span>
+              <div class="m-ch-track">
+                <div class="m-ch-fill ch-f3"></div>
+              </div>
+              <span class="m-ch-speed">34.8 MB/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento 2: Native WebDAV Server -->
+        <div class="spec-card">
+          <div class="spec-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M6 12h.01M18 12h.01"></path>
             </svg>
           </div>
+          <h4 class="spec-title">Native WebDAV Server (Z:\)</h4>
+          <p class="spec-desc">HTTP 1.1 WebDAV server bound to <code>127.0.0.1:49188</code>. Mounts as an OS drive
+            letter with full <code>MKCOL</code>, <code>MOVE</code>, and <code>PROPPATCH</code> support.</p>
 
-          <div class="flow-step-card" data-step="1">
-            <span class="flow-step-num">Step 2</span>
-            <div class="flow-step-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
+          <div class="micro-drive-badge">
+            <div class="drive-letter-box">Z:</div>
+            <div class="drive-meta-box">
+              <span class="drive-meta-title">Loopback Drive Mounted</span>
+              <span class="drive-meta-verified">FreeFileSync Verified</span>
             </div>
-            <h4 class="flow-step-title">Argon2id &amp; HKDF Derivation</h4>
-            <p class="flow-step-desc">A unique ephemeral initialization vector and chunk encryption key are derived from
-              your master vault seed.</p>
           </div>
+        </div>
 
-          <div class="flow-connector">
-            <div class="flow-connector-line"></div>
-            <svg class="flow-connector-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
+        <!-- Bento 3: Per-Folder Hybrid Encryption -->
+        <div class="spec-card">
+          <div class="spec-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
           </div>
+          <h4 class="spec-title">Per-Folder Hybrid Encryption</h4>
+          <p class="spec-desc">Assign granular policies per directory. Keep confidential vaults in AES-256-GCM while
+            switching media folders to Fast Native Mode.</p>
 
-          <div class="flow-step-card" data-step="2">
-            <span class="flow-step-num">Step 3</span>
-            <div class="flow-step-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          <div class="micro-pill-toggle" id="bento-hybrid-toggle" title="Click to toggle policy preview">
+            <span class="m-pill m-pill--enc active">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
-            </div>
-            <h4 class="flow-step-title">AES-256-CTR / GCM Encrypt</h4>
-            <p class="flow-step-desc">Each chunk is encrypted client-side. The resulting payload is completely
-              indistinguishable from random noise.</p>
+              <span>AES-256</span>
+            </span>
+            <span class="m-pill-arrow">⇄</span>
+            <span class="m-pill m-pill--fast">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Fast Native</span>
+            </span>
           </div>
+        </div>
 
-          <div class="flow-connector">
-            <div class="flow-connector-line"></div>
-            <svg class="flow-connector-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
+        <!-- Bento 4: Hardware Keystore & Biometrics -->
+        <div class="spec-card">
+          <div class="spec-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
           </div>
+          <h4 class="spec-title">Hardware Keystore Enclave</h4>
+          <p class="spec-desc">Master keys are sealed behind Windows Hello and Android StrongBox biometric hardware
+            enclaves to prevent cold memory extraction.</p>
 
-          <div class="flow-step-card" data-step="3">
-            <span class="flow-step-num">Step 4</span>
-            <div class="flow-step-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          <div class="micro-bio-pulse">
+            <svg class="bio-pulse-svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.7">
+              <path d="M12 2a10 10 0 0 0-6.88 17.24"></path>
+              <path d="M8.5 10a4 4 0 0 1 7.8 1.4"></path>
+              <path d="M12 14a2 2 0 0 0 2-2"></path>
+              <path d="M12 6a7 7 0 0 1 6.8 5.4"></path>
+              <path d="M15.5 17.5a10 10 0 0 1-7.2-2.3"></path>
+            </svg>
+            <span class="bio-status-text">StrongBox / TPM 2.0 Locked</span>
+          </div>
+        </div>
+
+        <!-- Bento 5: Drift SQLite + FTS5 Search (Wide Card) -->
+        <div class="spec-card spec-card--wide">
+          <div class="spec-card-header-row">
+            <div class="spec-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </div>
-            <h4 class="flow-step-title">3-Channel Striping</h4>
-            <p class="flow-step-desc">Encrypted slices are dispatched across separate Telegram storage channels in
-              parallel streams.</p>
+            <div>
+              <h4 class="spec-title">Drift SQLite + FTS5 Full-Text Engine</h4>
+              <p class="spec-desc">Reactive SQL persistence layer with FTS5 tokenization, silent background
+                reconciliation, and sub-2ms search across hundreds of thousands of indexed files.</p>
+            </div>
           </div>
 
-          <div class="flow-connector">
-            <div class="flow-connector-line"></div>
-            <svg class="flow-connector-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2.5">
-              <path d="M5 12h14M12 5l7 7-7 7" />
+          <div class="micro-search-card">
+            <div class="m-search-input-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span class="m-typing-text" id="m-typing-text">SELECT * FROM files WHERE MATCH("audit");</span>
+              <span class="m-cursor"></span>
+              <span class="m-kbd-pill">Ctrl + K</span>
+            </div>
+            <div class="m-search-result-row">
+              <span class="m-res-name">Z:\Documents\Financial_Audit_2026.pdf</span>
+              <span class="m-res-time">1.4ms FTS5 hit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento 6: On-Device ML Kit Smart Gallery -->
+        <div class="spec-card">
+          <div class="spec-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
           </div>
+          <h4 class="spec-title">On-Device ML Kit Smart Gallery</h4>
+          <p class="spec-desc">Photos are indexed locally using on-device neural networks for automatic scene tagging
+            and face clustering with zero cloud telemetry.</p>
 
-          <div class="flow-step-card" data-step="4">
-            <span class="flow-step-num">Step 5</span>
-            <div class="flow-step-icon-wrap">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <polygon points="5 3 19 12 5 21 5 3" />
-              </svg>
-            </div>
-            <h4 class="flow-step-title">On-Demand Sub-Chunk Stream</h4>
-            <p class="flow-step-desc">When playing or downloading, the app requests only the 2MB sub-range needed,
-              decrypting directly in memory.</p>
+          <div class="micro-tag-cloud">
+            <span class="m-tag m-tag--sky">#Sky</span>
+            <span class="m-tag m-tag--portrait">#Portrait</span>
+            <span class="m-tag m-tag--doc">#Documents</span>
+            <span class="m-tag m-tag--local">100% Local Inference</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== SOCIAL PROOF / STATS ===================== -->
-  <section class="stats-section reveal-section">
-    <div class="container">
-      <p class="stats-label">Trusted by developers worldwide</p>
-      <div class="stats-grid">
-        <div class="stat-item">
-          <div class="stat-value" data-count="0">0</div>
-          <div class="stat-unit">files</div>
-          <div class="stat-desc">Encrypted &amp; stored</div>
-        </div>
-        <div class="stat-sep"></div>
-        <div class="stat-item">
-          <div class="stat-value" data-count="0" data-suffix=" TB">0</div>
-          <div class="stat-unit">of data</div>
-          <div class="stat-desc">Zero-knowledge encrypted</div>
-        </div>
-        <div class="stat-sep"></div>
-        <div class="stat-item">
-          <div class="stat-value" data-count="0" data-prefix="$">0</div>
-          <div class="stat-unit">forever</div>
-          <div class="stat-desc">No subscriptions, ever</div>
-        </div>
-        <div class="stat-sep"></div>
-        <div class="stat-item">
-          <div class="stat-value" data-count="256" data-suffix="-bit">0</div>
-          <div class="stat-unit">AES encryption</div>
-          <div class="stat-desc">Military-grade security</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== SAVINGS CALCULATOR ===================== -->
+  <!-- ===================== SECTION 05: CLOUD ECONOMICS LEDGER ===================== -->
   <section id="calculator" class="section calc-section">
     <div class="container">
-      <div class="section-header reveal-section">
-        <div class="section-tag">Cost Comparison</div>
-        <h2 class="section-title">Stop Paying Cloud Rents</h2>
-        <p class="section-desc">Slide to compare what commercial cloud providers charge per year versus AeroDrive's
-          permanent \$0 cost.</p>
+      <div class="editorial-section-head reveal-section">
+        <div class="editorial-index">05 // CLOUD ECONOMICS</div>
+        <div class="editorial-head-split">
+          <h2 class="section-title">Eliminate Recurring Cloud Storage Rent.</h2>
+          <p class="section-desc">
+            Drag the capacity slider to compare annual subscription costs charged by commercial cloud providers against
+            AeroDrive's permanent <strong>$0 sovereign architecture</strong>.
+          </p>
+        </div>
       </div>
 
       <div class="calc-card reveal-section">
         <div class="calc-slider-wrapper">
           <div class="calc-slider-header">
-            <h4>Estimated Cloud Storage Need:</h4>
+            <div>
+              <span class="mono-tag">REQUIRED VAULT CAPACITY</span>
+              <h4>Slide to scale your storage requirement</h4>
+            </div>
             <span id="storage-display" class="calc-storage-value">2 TB</span>
           </div>
-          <input type="range" id="storage-slider" class="custom-range" min="100" max="10000" step="100" value="2000">
+          <input type="range" id="storage-slider" class="custom-range" min="100" max="10000" step="100" value="2000"
+            aria-label="Storage Capacity Slider">
           <div class="calc-range-labels">
             <span>100 GB</span>
+            <span>2 TB</span>
             <span>5 TB</span>
             <span>10 TB</span>
           </div>
         </div>
 
-        <!-- Bar chart visualization -->
+        <!-- Vertical & Responsive Comparison Chart -->
         <div class="calc-chart">
           <div class="calc-chart-bar-group">
             <div class="calc-bar-wrap">
               <div class="calc-bar-label-top" id="gdrive-cost">$100</div>
               <div class="calc-bar-track">
-                <div class="calc-bar" id="gdrive-bar" style="--bar-color: #6366f1;"></div>
+                <div class="calc-bar" id="gdrive-bar" style="--bar-color: #3b82f6;"></div>
               </div>
               <div class="calc-bar-name">Google One</div>
             </div>
+
             <div class="calc-bar-wrap">
               <div class="calc-bar-label-top" id="dropbox-cost">$120</div>
               <div class="calc-bar-track">
-                <div class="calc-bar" id="dropbox-bar" style="--bar-color: #8b5cf6;"></div>
+                <div class="calc-bar" id="dropbox-bar" style="--bar-color: #6366f1;"></div>
               </div>
               <div class="calc-bar-name">Dropbox Plus</div>
             </div>
+
             <div class="calc-bar-wrap">
               <div class="calc-bar-label-top" id="icloud-cost">$120</div>
               <div class="calc-bar-track">
-                <div class="calc-bar" id="icloud-bar" style="--bar-color: #94a3b8;"></div>
+                <div class="calc-bar" id="icloud-bar" style="--bar-color: #0ea5e9;"></div>
               </div>
               <div class="calc-bar-name">Apple iCloud+</div>
             </div>
-            <div class="calc-bar-wrap calc-bar-wrap--hero">
-              <div class="calc-bar-label-top" style="color: var(--accent-emerald);">\$0</div>
+
+            <div class="calc-bar-wrap">
+              <div class="calc-bar-label-top" id="mega-cost">$120</div>
               <div class="calc-bar-track">
-                <div class="calc-bar calc-bar--zero" style="--bar-color: #10b981; height: 4px !important;"></div>
+                <div class="calc-bar" id="mega-bar" style="--bar-color: #f43f5e;"></div>
               </div>
-              <div class="calc-bar-name" style="color: var(--accent-emerald);">AeroDrive PRO</div>
+              <div class="calc-bar-name">MEGA Pro</div>
+            </div>
+
+            <div class="calc-bar-wrap calc-bar-wrap--hero">
+              <div class="calc-bar-label-top" style="color: var(--accent-emerald); font-weight: 900;">$0</div>
+              <div class="calc-bar-track">
+                <div class="calc-bar calc-bar--zero" style="--bar-color: #10b981; height: 6px !important;"></div>
+              </div>
+              <div class="calc-bar-name" style="color: var(--accent-emerald); font-weight: 700;">AeroDrive v1.2</div>
             </div>
           </div>
-          <!-- Y-axis label -->
           <div class="calc-chart-ylabel">Annual Cost (USD)</div>
         </div>
 
         <div class="calc-savings-banner">
-          <span>You save</span>
-          <span class="calc-savings-amount" id="calc-savings">$120</span>
-          <span>per year with AeroDrive vs. the cheapest paid plan.</span>
+          <span>Annual savings with AeroDrive:</span>
+          <span class="calc-savings-amount" id="calc-savings">$100</span>
+          <span>/ year saved compared to the lowest commercial tier.</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================== TECH SPECS (BENTO GRID) ===================== -->
-  <section id="security" class="section specs-section">
-    <div class="container">
-      <div class="section-header reveal-section">
-        <div class="section-tag">Under The Hood</div>
-        <h2 class="section-title">Built for Performance &amp; Privacy</h2>
-        <p class="section-desc">Engineered with Flutter, C++ TDLib FFI, Go, and SQLite for cross-platform speed and zero
-          dependencies.</p>
-      </div>
-
-      <!-- Bento grid: mixed sizes -->
-      <div class="bento-grid reveal-section">
-        <!-- Wide card -->
-        <div class="spec-card spec-card--wide">
-          <div class="spec-icon">⚡</div>
-          <h4 class="spec-title">C++ TDLib FFI Core</h4>
-          <p class="spec-desc">Direct native bindings to Telegram's official TDLib library with custom InputFile
-            wrappers, ensuring ultra-reliable downloads and uploads. Zero-copy transfers via shared memory pages.</p>
-          <div class="spec-card-bg-icon">⚡</div>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-icon">🛡️</div>
-          <h4 class="spec-title">Hardware Keystore / Keyring</h4>
-          <p class="spec-desc">Master keys are locked behind Windows Hello and Android StrongBox biometrics, preventing
-            memory extraction even if your device is compromised.</p>
-          <div class="spec-card-bg-icon">🛡️</div>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-icon">🌐</div>
-          <h4 class="spec-title">Go WebDAV Companion <span style="font-size: 0.68rem; padding: 2px 6px; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); font-weight: 700; text-transform: uppercase; vertical-align: middle;">Roadmap</span></h4>
-          <p class="spec-desc">In-development companion service designed to bridge local WebDAV file system calls into encrypted Telegram MTProto streaming calls.</p>
-          <div class="spec-card-bg-icon">🌐</div>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-icon">📸</div>
-          <h4 class="spec-title">Smart Document Scanner</h4>
-          <p class="spec-desc">Integrated camera scanner with contrast and grayscale document enhancement filters, multi-page scanning, and native PDF generation.</p>
-          <div class="spec-card-bg-icon">📸</div>
-        </div>
-
-        <!-- Wide card -->
-        <div class="spec-card spec-card--wide">
-          <div class="spec-icon">🔍</div>
-          <h4 class="spec-title">Drift SQLite Database</h4>
-          <p class="spec-desc">Fully reactive Drift persistence layer with FTS5 tokenization, asynchronous batch
-            inserts, and background integrity verification. Instant full-text search across millions of files.</p>
-          <div class="spec-card-bg-icon">🔍</div>
-        </div>
-
-        <div class="spec-card">
-          <div class="spec-icon">🚀</div>
-          <h4 class="spec-title">Native Thumbnail Engine</h4>
-          <p class="spec-desc">Dynamic frame seekers generate crisp video thumbnails at 10%–50% offsets using
-            hardware-accelerated video decoders.</p>
-          <div class="spec-card-bg-icon">🚀</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== FAQ ACCORDION ===================== -->
+  <!-- ===================== SECTION 06: SPLIT-COLUMN ENGINEERING FAQ ===================== -->
   <section id="faq" class="section faq-section">
     <div class="container">
-      <div class="section-header reveal-section">
-        <div class="section-tag">Common Inquiries</div>
-        <h2 class="section-title">Frequently Asked Questions</h2>
-        <p class="section-desc">Everything you need to know about AeroDrive's architecture, security, and setup.</p>
-      </div>
-
-      <div class="faq-list reveal-section">
-        <div class="faq-item open">
-          <button class="faq-question">
-            <span>Is AeroDrive really free and unlimited?</span>
-            <span class="faq-icon">
-              <svg class="faq-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <svg class="faq-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </span>
-          </button>
-          <div class="faq-answer">
-            <p>Yes. AeroDrive uses Telegram's MTProto API as an oblivious cloud storage layer. Telegram permits
-              arbitrary file storage without account quotas. AeroDrive stripes your files across private storage
-              channels that you control.</p>
-          </div>
+      <div class="faq-split-layout reveal-section">
+        <!-- Left Sticky Editorial Column -->
+        <div class="faq-left-col">
+          <div class="editorial-index">06 // TECHNICAL FAQ</div>
+          <h2 class="section-title">Architectural Transparency.</h2>
+          <p class="section-desc">
+            Direct engineering answers on how AeroDrive handles MTProto quotas, AES-256-GCM cryptography, BIP-39
+            recovery, and local WebDAV mounting.
+          </p>
+          <a href="https://github.com/SHYMOM/AeroDrive/issues" target="_blank" rel="noopener noreferrer"
+            class="btn btn-secondary faq-cta-btn">
+            <span>Ask on GitHub Discussions</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </a>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-question">
-            <span>Can Telegram read or delete my stored files?</span>
-            <span class="faq-icon">
-              <svg class="faq-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <svg class="faq-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </span>
-          </button>
-          <div class="faq-answer">
-            <p>No. Telegram only receives ciphertext encrypted with AES-256-CTR and AES-256-GCM before leaving your
-              device. Your file names, extensions, folder structures, and thumbnails are never transmitted to Telegram
-              unencrypted.</p>
+        <!-- Right Accordion Column -->
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-question">
+              <span>Is AeroDrive really free and unlimited forever?</span>
+              <span class="faq-icon">
+                <svg class="faq-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <svg class="faq-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
+            </button>
+            <div class="faq-answer">
+              <p>Yes. AeroDrive uses Telegram's official MTProto API as an oblivious storage backend. Telegram provides
+                unmetered cloud storage across private channels that you own. AeroDrive slices, encrypts, and stripes
+                your files across those private channels with zero subscription fees.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="faq-item">
-          <button class="faq-question">
-            <span>What happens if I lose my device?</span>
-            <span class="faq-icon">
-              <svg class="faq-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <svg class="faq-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </span>
-          </button>
-          <div class="faq-answer">
-            <p>When you set up AeroDrive, you are given a 24-word BIP-39 mnemonic recovery phrase. On any new computer
-              or phone, simply log in to Telegram and enter your 24-word phrase to immediately restore your entire vault
-              and file hierarchy.</p>
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>Can Telegram inspect, scan, or tamper with my stored files?</span>
+              <span class="faq-icon">
+                <svg class="faq-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <svg class="faq-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
+            </button>
+            <div class="faq-answer">
+              <p>No. In Zero-Knowledge mode (enabled by default), all chunks are encrypted client-side using
+                authenticated AES-256-GCM before a single byte leaves your device. Chunk filenames are obfuscated
+                hashes,
+                extensions are stripped, and your directory tree stays encrypted inside your vault manifest.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="faq-item">
-          <button class="faq-question">
-            <span>How does large video streaming work without full download?</span>
-            <span class="faq-icon">
-              <svg class="faq-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <svg class="faq-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </span>
-          </button>
-          <div class="faq-answer">
-            <p>AeroDrive implements an on-demand sub-chunk stream server. When you play a 10GB video, the player
-              requests only 2MB slices as needed, decodes them on-the-fly with AES-CTR counter arithmetic, and streams
-              them with zero buffering delay.</p>
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>What happens if my computer or phone is lost or destroyed?</span>
+              <span class="faq-icon">
+                <svg class="faq-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <svg class="faq-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
+            </button>
+            <div class="faq-answer">
+              <p>When initializing your vault, AeroDrive generates a standard 24-word BIP-39 mnemonic recovery phrase.
+                Log into your Telegram account on any new device and enter your 24-word phrase to deterministically
+                re-derive your Argon2id master keys and restore your entire folder hierarchy.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="faq-item">
-          <button class="faq-question">
-            <span>How do I host this website on GitHub Pages?</span>
-            <span class="faq-icon">
-              <svg class="faq-plus" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              <svg class="faq-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.5">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </span>
-          </button>
-          <div class="faq-answer">
-            <p>This repository is fully configured for GitHub Pages! In your GitHub repository settings, navigate to
-              <strong>Pages</strong>, select the <code>main</code> branch, set the folder to <code>/docs</code> (or run
-              the included GitHub Actions workflow), and your site will be live instantly.
-            </p>
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>How does 4K video scrubbing work without downloading the full file?</span>
+              <span class="faq-icon">
+                <svg class="faq-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <svg class="faq-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
+            </button>
+            <div class="faq-answer">
+              <p>AeroDrive runs an internal sliding-window range streamer. When your media player seeks to a timestamp,
+                AeroDrive requests only the corresponding 2MB sub-chunk slice from Telegram, computes the exact AES-CTR
+                counter offset in RAM, and streams it to the player in under 50ms.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question">
+              <span>How does Native WebDAV mounting (Z:\), FreeFileSync, and Fast Mode work?</span>
+              <span class="faq-icon">
+                <svg class="faq-plus" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <svg class="faq-x" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
+            </button>
+            <div class="faq-answer">
+              <p>AeroDrive embeds a high-speed WebDAV server bound strictly to <code>127.0.0.1:49188</code> (preventing
+                unauthorized LAN access). Mount it in one click as <code>Z:\</code> on Windows, via
+                <code>gio mount</code> on Linux, or in macOS Finder. Because it supports atomic <code>MKCOL</code>,
+                <code>MOVE</code>, <code>PROPPATCH</code>, and plaintext size reporting, third-party sync tools like
+                <strong>FreeFileSync</strong> work out of the box. You can also toggle specific folders to <strong>Fast
+                  Native Mode</strong> to upload and stream non-sensitive files without encryption overhead.
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- ===================== COMMAND PALETTE MODAL (CTRL + K) ===================== -->
+  <div id="cmd-modal" class="modal-overlay" aria-hidden="true">
+    <div class="cmd-modal-box">
+      <div class="cmd-input-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="cmd-search-input" class="cmd-search-input"
+          placeholder="Type a command or jump to section..." autocomplete="off">
+        <kbd class="cmd-esc-kbd" id="cmd-close-btn">ESC</kbd>
+      </div>
+      <div class="cmd-results-list" id="cmd-results-list">
+        <button class="cmd-result-item" data-action="download">
+          <span class="cmd-item-label">Download AeroDrive v1.2 (Windows / Android / Linux)</span>
+          <span class="cmd-item-tag">Release</span>
+        </button>
+        <button class="cmd-result-item" data-action="theme">
+          <span class="cmd-item-label">Toggle Light / Dark Theme (Soft-Tonic ⇄ Obsidian)</span>
+          <span class="cmd-item-tag">Appearance</span>
+        </button>
+        <button class="cmd-result-item" data-action="explode">
+          <span class="cmd-item-label">Toggle 3D Exploded Vault Architecture</span>
+          <span class="cmd-item-tag">3D View</span>
+        </button>
+        <button class="cmd-result-item" data-action="copy-win">
+          <span class="cmd-item-label">Copy Windows WebDAV Mount Command (Z:\)</span>
+          <span class="cmd-item-tag">Clipboard</span>
+        </button>
+        <button class="cmd-result-item" data-action="jump" data-target="#workbench">
+          <span class="cmd-item-label">Jump to Hybrid Encryption &amp; WebDAV Simulator</span>
+          <span class="cmd-item-tag">Section 01</span>
+        </button>
+        <button class="cmd-result-item" data-action="jump" data-target="#architecture">
+          <span class="cmd-item-label">Jump to 5-Stage Cryptographic Lifecycle</span>
+          <span class="cmd-item-tag">Section 02</span>
+        </button>
+        <button class="cmd-result-item" data-action="jump" data-target="#calculator">
+          <span class="cmd-item-label">Jump to Cloud Storage Rent Calculator</span>
+          <span class="cmd-item-tag">Section 05</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================== DOWNLOAD MODAL ===================== -->
   <div id="download-modal" class="modal-overlay">
@@ -932,54 +1591,81 @@
       </button>
 
       <div class="modal-header">
-        <img src="assets/images/logo.svg" alt="AeroDrive" width="40" height="40">
+        <img src="assets/images/logo.svg" alt="AeroDrive" width="38" height="38">
         <div>
           <h3>Download AeroDrive</h3>
-          <p>Select your platform to download the latest release build or clone the open-source repository.</p>
+          <p>Select your operating system to download the latest release or build from source.</p>
         </div>
       </div>
 
       <div class="download-platforms">
         <a href="https://github.com/SHYMOM/AeroDrive/releases" target="_blank" rel="noopener noreferrer"
           class="platform-card">
-          <span class="platform-icon">🪟</span>
-          <span class="platform-name">Windows 10 / 11</span>
-          <span class="platform-meta">Native x64 (.exe / .zip)</span>
+          <div class="platform-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
+            </svg>
+          </div>
+          <div class="platform-meta">
+            <span class="platform-name">Windows 10 / 11</span>
+            <span class="platform-sub">Native x64 (.exe / .zip) · WebDAV Drive Z:\</span>
+          </div>
           <span class="platform-arrow">→</span>
         </a>
 
         <a href="https://github.com/SHYMOM/AeroDrive/releases" target="_blank" rel="noopener noreferrer"
           class="platform-card">
-          <span class="platform-icon">🤖</span>
-          <span class="platform-name">Android</span>
-          <span class="platform-meta">ARM64 APK (Android 9+)</span>
+          <div class="platform-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.523 15.341a4.942 4.942 0 0 1-2.558.715 4.954 4.954 0 0 1-2.498-.673l-.043-.026-.043.026a4.954 4.954 0 0 1-2.498.673 4.942 4.942 0 0 1-2.558-.715C5.558 14.646 4.5 12.9 4.5 10.95c0-3.584 3.09-6.5 6.9-6.5h1.2c3.81 0 6.9 2.916 6.9 6.5 0 1.95-1.058 3.696-2.877 4.391zm-5.023-9.891c-3.231 0-5.9 2.5-5.9 5.5 0 1.65.9 3.15 2.4 3.9.3.15.6.25.9.3V13.1a.5.5 0 0 1 1 0v2.05c.3-.05.6-.15.9-.3 1.5-.75 2.4-2.25 2.4-3.9-.05-3-2.7-5.5-5.9-5.5h-.3c.1 0 .2 0 .3-.001l.1.001c-.033 0 0 0 .1 0zM12 2.25A.75.75 0 0 1 12.75 3v1.5a.75.75 0 0 1-1.5 0V3A.75.75 0 0 1 12 2.25zm4.5 1.629a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 0 1-1.062-1.061l1.06-1.06a.75.75 0 0 1 1.062 0zm-9 0a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.061L7.5 4.939a.75.75 0 0 1 0-1.06z" />
+            </svg>
+          </div>
+          <div class="platform-meta">
+            <span class="platform-name">Android APK</span>
+            <span class="platform-sub">ARM64 APK (Android 9+) · StrongBox Enclave</span>
+          </div>
           <span class="platform-arrow">→</span>
         </a>
 
         <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer" class="platform-card">
-          <span class="platform-icon">🐧</span>
-          <span class="platform-name">Linux / Docker</span>
-          <span class="platform-meta">Build from Source</span>
+          <div class="platform-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00.11.135 9.158 9.158 0 006.858 2.588c.17 0 .34-.003.512-.01 2.86-.126 5.158-1.336 6.738-3.272 1.45-1.773 2.027-4.18 1.586-6.738-.464-2.683-2.093-4.538-4.302-5.481-.37-.156-.73-.264-1.092-.334a4.792 4.792 0 00-2.707.389z" />
+            </svg>
+          </div>
+          <div class="platform-meta">
+            <span class="platform-name">Linux / Docker</span>
+            <span class="platform-sub">Build from Source · Native gio mount</span>
+          </div>
           <span class="platform-arrow">→</span>
         </a>
 
         <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer" class="platform-card">
-          <span class="platform-icon">⚙️</span>
-          <span class="platform-name">Source Code</span>
-          <span class="platform-meta">GitHub Repository</span>
+          <div class="platform-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+            </svg>
+          </div>
+          <div class="platform-meta">
+            <span class="platform-name">GitHub Source Repository</span>
+            <span class="platform-sub">MIT License · Full Architecture</span>
+          </div>
           <span class="platform-arrow">→</span>
         </a>
       </div>
 
       <div class="modal-quick-build">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
-        <span><strong>Quick Build:</strong> Run <code>flutter pub get</code> and <code>flutter run -d windows</code>
-          from
-          the <code>app/</code> folder.</span>
+        <span><strong>Quick Build:</strong> Run <code>flutter pub get &amp;&amp; flutter run -d windows</code> from
+          <code>app/</code>.</span>
       </div>
     </div>
   </div>
@@ -989,13 +1675,14 @@
     <div class="footer-gradient-border"></div>
     <div class="container">
       <div class="footer-grid">
-        <div>
+        <div class="footer-brand-col">
           <a href="#" class="brand">
             <img id="footer-logo" src="assets/images/logo.svg" alt="AeroDrive Logo">
             <span class="brand-text">AeroDrive</span>
           </a>
           <p class="footer-brand-desc">
-            Sovereign, unmetered, zero-knowledge encrypted personal cloud storage powered by Telegram MTProto.
+            Sovereign, unmetered, zero-knowledge encrypted personal cloud storage powered by Telegram MTProto and native
+            WebDAV drive mounting.
           </p>
           <div class="footer-social">
             <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer"
@@ -1009,44 +1696,43 @@
         </div>
 
         <div class="footer-col">
-          <h5>Product</h5>
+          <h5>Architecture</h5>
           <ul class="footer-links">
-            <li><a href="#features">Cloud Drive</a></li>
-            <li><a href="#features">AI Gallery</a></li>
-            <li><a href="#features">4K Video Streamer</a></li>
-            <li><a href="#security">Security Vault</a></li>
+            <li><a href="#workbench">WebDAV Mount (Z:\)</a></li>
+            <li><a href="#workbench">Hybrid Encryption</a></li>
+            <li><a href="#architecture">3-Channel Striping</a></li>
+            <li><a href="#features">On-Device AI Gallery</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
           <h5>Resources</h5>
           <ul class="footer-links">
-            <li><a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-            </li>
-            <li><a href="https://github.com/SHYMOM/AeroDrive/releases" target="_blank"
-                rel="noopener noreferrer">Releases</a></li>
-            <li><a href="#calculator">Savings Calculator</a></li>
-            <li><a href="#faq">Architecture FAQ</a></li>
+            <li><a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer">GitHub
+                Repository</a></li>
+            <li><a href="https://github.com/SHYMOM/AeroDrive/releases" target="_blank" rel="noopener noreferrer">Release
+                Binaries</a></li>
+            <li><a href="#calculator">Cloud Rent Calculator</a></li>
+            <li><a href="#faq">Technical FAQ</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h5>Integrations</h5>
+          <h5>Core Stack</h5>
           <ul class="footer-links">
-            <li><a href="#">TDLib MTProto Core</a></li>
-            <li><a href="#features">WebDAV Drive (Roadmap)</a></li>
-            <li><a href="#">Argon2id KDF</a></li>
-            <li><a href="#">Google ML Kit AI</a></li>
+            <li><a href="#security">C++ TDLib FFI</a></li>
+            <li><a href="#security">Localhost WebDAV</a></li>
+            <li><a href="#security">Argon2id + AES-GCM</a></li>
+            <li><a href="#security">Drift SQLite + FTS5</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 AeroDrive. Open-source under the MIT License.</div>
-        <div style="display: flex; gap: 20px;">
-          <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer"
-            style="color: var(--text-muted); text-decoration: none;">GitHub</a>
-          <a href="#faq" style="color: var(--text-muted); text-decoration: none;">Privacy &amp; Security</a>
+        <div>&copy; 2026 AeroDrive · Engineered by Sheikh Shymom Islam · MIT License</div>
+        <div class="footer-bottom-links">
+          <a href="https://github.com/SHYMOM/AeroDrive" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#faq">Security &amp; Cryptography</a>
         </div>
       </div>
     </div>

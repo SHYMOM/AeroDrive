@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tdlib/tdlib.dart';
+import 'app_storage_paths.dart';
 import '../../features/telegram/telegram_service.dart';
 
 class AppResetHelper {
@@ -66,25 +67,34 @@ class AppResetHelper {
         }
         await Future.delayed(const Duration(milliseconds: 1000));
 
-        // 2. Delete the entire AeroDrive documents directory
-        final docDir = await getApplicationDocumentsDirectory();
-        final aerodriveDir = Directory('${docDir.path}${Platform.pathSeparator}AeroDrive');
-        if (await aerodriveDir.exists()) {
-          await aerodriveDir.delete(recursive: true);
-        }
+        // 2. Delete the application directories
+        try {
+          final appDir = await AppStoragePaths.getAppDirectory();
+          if (await appDir.exists()) {
+            await appDir.delete(recursive: true);
+          }
+        } catch (_) {}
 
-        final sqliteFile = File('${docDir.path}${Platform.pathSeparator}aerodrive.sqlite');
-        if (await sqliteFile.exists()) {
-          await sqliteFile.delete();
-        }
-        final sqliteWal = File('${docDir.path}${Platform.pathSeparator}aerodrive.sqlite-wal');
-        if (await sqliteWal.exists()) {
-          await sqliteWal.delete();
-        }
-        final sqliteShm = File('${docDir.path}${Platform.pathSeparator}aerodrive.sqlite-shm');
-        if (await sqliteShm.exists()) {
-          await sqliteShm.delete();
-        }
+        try {
+          final docDir = await getApplicationDocumentsDirectory();
+          final aerodriveDir = Directory('${docDir.path}${Platform.pathSeparator}AeroDrive');
+          if (await aerodriveDir.exists()) {
+            await aerodriveDir.delete(recursive: true);
+          }
+
+          final sqliteFile = File('${docDir.path}${Platform.pathSeparator}aerodrive.sqlite');
+          if (await sqliteFile.exists()) {
+            await sqliteFile.delete();
+          }
+          final sqliteWal = File('${docDir.path}${Platform.pathSeparator}aerodrive.sqlite-wal');
+          if (await sqliteWal.exists()) {
+            await sqliteWal.delete();
+          }
+          final sqliteShm = File('${docDir.path}${Platform.pathSeparator}aerodrive.sqlite-shm');
+          if (await sqliteShm.exists()) {
+            await sqliteShm.delete();
+          }
+        } catch (_) {}
 
         // 3. Force terminate process to release all native libraries and OS locks
         exit(0);

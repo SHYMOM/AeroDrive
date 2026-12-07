@@ -709,7 +709,9 @@ class _FileThumbnailState extends ConsumerState<_FileThumbnail> {
   @override
   void didUpdateWidget(covariant _FileThumbnail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.file.id != widget.file.id) {
+    if (oldWidget.file.id != widget.file.id ||
+        oldWidget.file.thumbnailPath != widget.file.thumbnailPath ||
+        oldWidget.file.thumbnailMessageId != widget.file.thumbnailMessageId) {
       _loadThumbnail();
     }
   }

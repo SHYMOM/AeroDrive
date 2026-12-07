@@ -18,6 +18,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:workmanager/workmanager.dart';
+import 'core/utils/app_storage_paths.dart';
 import 'core/utils/tray_service.dart';
 
 import 'core/logger.dart';
@@ -447,30 +448,54 @@ void main() async {
       _uiLockSocket = server;
       AppLogger.info('[AeroDrive UI] Successfully acquired UI isolate lock.');
 
-      server.listen((client) {
-        client.listen((data) async {
-          final msg = utf8.decode(data).trim();
-          if (msg.contains('ACTIVATE')) {
-            AppLogger.info('[AeroDrive UI] Received ACTIVATE command from duplicate launch.');
-            if (Platform.isWindows) {
-              await TrayService.instance.restoreWindow();
-            } else {
-              if (await windowManager.isMinimized()) {
-                await windowManager.restore();
+      server.listen(
+        (client) {
+          client.listen(
+            (data) async {
+              try {
+                final msg = utf8.decode(data, allowMalformed: true).trim();
+                if (msg.contains('ACTIVATE')) {
+                  AppLogger.info('[AeroDrive UI] Received ACTIVATE command from duplicate launch.');
+                  if (Platform.isWindows) {
+                    await TrayService.instance.restoreWindow();
+                  } else {
+                    if (await windowManager.isMinimized()) {
+                      await windowManager.restore();
+                    }
+                    await windowManager.show();
+                    await windowManager.focus();
+                  }
+                  try {
+                    client.writeln('ACTIVATED');
+                    await client.flush();
+                    await client.close();
+                  } catch (_) {}
+                }
+              } catch (e) {
+                AppLogger.warning('[AeroDrive UI] Error handling ACTIVATE data: $e');
               }
-              await windowManager.show();
-              await windowManager.focus();
-            }
-            try {
-              client.writeln('ACTIVATED');
-              await client.flush();
-              await client.close();
-            } catch (_) {}
-          }
-        });
-      });
+            },
+            onError: (err) {
+              AppLogger.warning('[AeroDrive UI] Lock client socket error (handled): $err');
+              try {
+                client.destroy();
+              } catch (_) {}
+            },
+            onDone: () {
+              try {
+                client.destroy();
+              } catch (_) {}
+            },
+            cancelOnError: true,
+          );
+        },
+        onError: (err) {
+          AppLogger.warning('[AeroDrive UI] Lock server socket error (handled): $err');
+        },
+        cancelOnError: false,
+      );
     } catch (e) {
-      AppLogger.warning('[AeroDrive UI] Failed to acquire UI isolate lock: ');
+      AppLogger.warning('[AeroDrive UI] Failed to acquire UI isolate lock: $e');
     }
   }
 
@@ -547,14 +572,10 @@ void main() async {
 
   // --- Ensure Application Folder Exists ---
   try {
-    final appDir = await getApplicationDocumentsDirectory();
-    final aerodriveDir = Directory('${appDir.path}${Platform.pathSeparator}AeroDrive');
-    if (!await aerodriveDir.exists()) {
-      await aerodriveDir.create(recursive: true);
-      AppLogger.info('Created application folder: ${aerodriveDir.path}');
-    }
+    final appDir = await AppStoragePaths.getAppDirectory();
+    AppLogger.info('Application folder ready: ${appDir.path}');
   } catch (e) {
-    AppLogger.error('Failed to create application folder', e);
+    AppLogger.error('Failed to initialize application folder', e);
   }
 
   // --- Ensure Public AeroDrive Folder Tree (Downloads/AeroDrive/) if permission already granted ---
@@ -884,8 +905,8 @@ void _savePublicCrashReport(Object error, StackTrace stack) {
         if (downloadDir != null) {
           logDir = Directory('${downloadDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
         } else {
-          final appDir = await getApplicationDocumentsDirectory();
-          logDir = Directory('${appDir.path}${Platform.pathSeparator}AeroDrive${Platform.pathSeparator}logs');
+          final appDir = await AppStoragePaths.getAppDirectory();
+          logDir = Directory('${appDir.path}${Platform.pathSeparator}logs');
         }
       }
 

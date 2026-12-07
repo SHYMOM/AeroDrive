@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -12,9 +13,11 @@ import 'package:shelf_router/shelf_router.dart';
 
 import '../../core/logger.dart';
 import '../../core/providers.dart';
+import '../../core/providers/repository_providers.dart';
 import '../../core/security/master_key_provider.dart';
 import '../../data/crypto/encryption_engine.dart';
 import '../../data/db/database.dart';
+import '../../features/telegram/telegram_manager.dart';
 import '../../features/telegram/telegram_service.dart';
 import '../upload_orchestrator.dart';
 
@@ -239,18 +242,28 @@ class StreamingServer {
         return Response(404, body: 'File chunks metadata missing');
       }
 
-      // 3. Unwrap DEK & CTR IV
-      final masterKeyBytes = MasterKeyProvider.instance.key;
-      if (masterKeyBytes == null) {
-        AppLogger.warning('StreamingServer: Vault is locked - rejecting stream for $fileId');
-        return Response(401, body: 'Vault is locked');
-      }
+      // 3. Unwrap DEK & CTR IV (skip for Native Unencrypted files)
+      final bool isEncrypted = fileData.isEncrypted &&
+          fileData.sha256Hash != null &&
+          fileData.sha256Hash!.isNotEmpty;
 
-      final engine = EncryptionEngine();
-      final unwrapped = await engine.unwrapDek(fileData.sha256Hash!, masterKeyBytes);
-      final dekBytes = unwrapped[0]!;
-      final ctrIv = unwrapped[1];
-      final isCtr = ctrIv != null;
+      List<int> dekBytes = const [];
+      List<int>? ctrIv;
+      bool isCtr = true;
+
+      if (isEncrypted) {
+        final masterKeyBytes = MasterKeyProvider.instance.key;
+        if (masterKeyBytes == null) {
+          AppLogger.warning('StreamingServer: Vault is locked - rejecting stream for $fileId');
+          return Response(401, body: 'Vault is locked');
+        }
+
+        final engine = EncryptionEngine();
+        final unwrapped = await engine.unwrapDek(fileData.sha256Hash!, masterKeyBytes);
+        dekBytes = unwrapped[0]!;
+        ctrIv = unwrapped[1];
+        isCtr = ctrIv != null;
+      }
 
       // 4. Calculate chunk infos and exact plain file size
       final chunkInfos = _buildChunkInfos(
@@ -323,6 +336,7 @@ class StreamingServer {
         end,
         dekBytes,
         ctrIv,
+        isEncrypted,
         requestToken,
       );
 
@@ -427,17 +441,70 @@ class StreamingServer {
     return chunkInfos;
   }
 
+  Future<TelegramService> _resolveClientForChannel(int channelId) async {
+    try {
+      final settingsRepo = ref.read(settingsRepositoryProvider);
+      final manager = ref.read(telegramManagerProvider.notifier);
+      final settingsStr = await settingsRepo.getSetting('storage_channels_list');
+      if (settingsStr != null && settingsStr.isNotEmpty) {
+        final List<dynamic> channels = jsonDecode(settingsStr);
+        final ch = channels.cast<Map<String, dynamic>>().firstWhere(
+          (c) => c['id']?.toString() == channelId.toString(),
+          orElse: () => {},
+        );
+        final accountId = ch['accountId']?.toString();
+        if (accountId != null && accountId.isNotEmpty) {
+          return manager.getClient(accountId);
+        }
+      }
+    } catch (_) {}
+    return ref.read(telegramServiceProvider.notifier);
+  }
+
+  Future<Map<String, dynamic>?> _fetchChunkMessage(TelegramService telegram, int channelId, int messageId) async {
+    try {
+      final msg = await telegram.getMessage(channelId, messageId);
+      if (msg['@type'] != 'error') return msg;
+    } catch (_) {}
+
+    try {
+      await telegram.openChat(channelId);
+      final res = await telegram.getMessages(channelId, [messageId]);
+      final list = res['messages'] as List<dynamic>?;
+      if (list != null && list.isNotEmpty && list.first != null && list.first['@type'] != 'error') {
+        return list.first as Map<String, dynamic>;
+      }
+    } catch (_) {}
+
+    try {
+      final history = await telegram.sendRequest({
+        "@type": "getChatHistory",
+        "chat_id": channelId,
+        "from_message_id": messageId,
+        "offset": -2,
+        "limit": 5,
+        "only_local": false,
+      });
+      final msgs = history['messages'] as List<dynamic>?;
+      if (msgs != null) {
+        final match = msgs.firstWhere((m) => m != null && m['id'] == messageId, orElse: () => null);
+        if (match != null) return match as Map<String, dynamic>;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Stream<List<int>> _createDecryptionStream(
     List<StreamChunkInfo> chunkInfos,
     int startPlain,
     int endPlain,
     List<int> dekBytes,
     List<int>? ctrIv,
+    bool isEncrypted,
     CancellationToken token,
   ) async* {
     try {
       token.throwIfCancelled();
-      final telegram = ref.read(telegramServiceProvider.notifier);
 
     // Iterate over chunks and stream relevant bytes
     for (final chunkInfo in chunkInfos) {
@@ -457,12 +524,15 @@ class StreamingServer {
 
       if (chunkStart > chunkEnd) continue;
 
+      final telegram = await _resolveClientForChannel(chunk.channelId!);
+      token.throwIfCancelled();
+
       // 1. Resolve remote file ID for this chunk
       int? remoteFileId = _remoteFileIdCache[chunk.messageId ?? 0];
       if (remoteFileId == null) {
-        final message = await telegram.getMessage(chunk.channelId!, chunk.messageId!);
+        final message = await _fetchChunkMessage(telegram, chunk.channelId!, chunk.messageId!);
         token.throwIfCancelled();
-        final content = message['content'] as Map<String, dynamic>?;
+        final content = message?['content'] as Map<String, dynamic>?;
         if (content != null && content['@type'] == 'messageDocument') {
           final documentObj = content['document'] as Map<String, dynamic>?;
           final doc = documentObj?['document'] as Map<String, dynamic>?;
@@ -477,8 +547,26 @@ class StreamingServer {
         throw Exception("Failed to resolve remote file ID for message ${chunk.messageId}");
       }
 
-      // 2. Download and decrypt range
-      if (ctrIv != null) {
+      // 2. Download and stream/decrypt range
+      if (!isEncrypted) {
+        // Native Unencrypted Mode: stream raw bytes in 2MB pages directly
+        var subChunkStart = chunkStart;
+        while (subChunkStart <= chunkEnd) {
+          token.throwIfCancelled();
+          final int subChunkEnd = min(subChunkStart + pagedSubChunkSize - 1, chunkEnd);
+          final int limit = subChunkEnd - subChunkStart + 1;
+          final rawBytes = await _downloadAndReadRange(
+            telegram: telegram,
+            fileId: remoteFileId,
+            offset: subChunkStart,
+            limit: limit,
+            token: token,
+          );
+          token.throwIfCancelled();
+          yield rawBytes;
+          subChunkStart = subChunkEnd + 1;
+        }
+      } else if (ctrIv != null) {
         // AES-CTR Mode range seek with 2MB paged sub-chunk streaming:
         var subChunkStart = chunkStart;
         while (subChunkStart <= chunkEnd) {
@@ -626,7 +714,7 @@ class StreamingServer {
       }
 
       String? completedPath;
-      for (var i = 0; i < 480; i++) {
+      for (var i = 0; i < 1200; i++) {
         if (record.isCancelled) return;
 
         // Non-blocking cancellable delay: wake up after 250ms OR immediately if cancelSignal fires

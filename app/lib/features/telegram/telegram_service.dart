@@ -11,6 +11,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/logger.dart';
 import '../../core/providers/repository_providers.dart';
+import '../../core/utils/app_storage_paths.dart';
 import '../../data/repositories/settings_repository.dart';
 
 enum TelegramAuthState {
@@ -157,16 +158,9 @@ class TelegramService extends StateNotifier<TelegramAuthState> {
     _apiHash = apiHash.trim();
 
     try {
-      _updateDebugStep('Retrieving application documents directory');
-      final docDir = await getApplicationDocumentsDirectory();
-      _dbPath = '${docDir.path}/AeroDrive/tdlib/$accountId';
-
-      // Ensure TDLib database directory exists before any TDLib calls
-      _updateDebugStep('Creating TDLib database directory: $_dbPath');
-      final dbDirectory = Directory(_dbPath);
-      if (!await dbDirectory.exists()) {
-        await dbDirectory.create(recursive: true);
-      }
+      _updateDebugStep('Retrieving application storage directory');
+      final tdDir = await AppStoragePaths.getTdlibDirectory(accountId);
+      _dbPath = tdDir.path;
       AppLogger.info('TDLib db path ($accountId): $_dbPath');
 
       if (!_tdlibInitialized) {

@@ -66,28 +66,42 @@ Future<Uint8List?> _extractImageThumbnailIsolate(_ThumbnailPayload payload) asyn
     final file = File(payload.filePath);
     final fileSize = file.lengthSync();
 
-    // Bug #3 fix: guard against loading huge files into RAM for thumbnailing
+    // Guard against loading huge files into RAM for thumbnailing
     const maxThumbnailSourceSize = 50 * 1024 * 1024; // 50 MB
     if (fileSize > maxThumbnailSourceSize) {
-      return null; // Skip thumbnail for very large files
+      return null;
     }
 
-    // img.decodeImageFile is synchronous in the image package — no await needed.
-    // We wrap the whole thing in a try/catch to handle unsupported formats.
-    final image = img.decodeJpg(file.readAsBytesSync());
-    if (image == null) {
-      // Try generic decoder for non-JPEG files
-      final bytes = file.readAsBytesSync();
-      final decoded = img.decodeImage(bytes);
-      if (decoded == null) return null;
-      final resized = img.copyResize(decoded, width: payload.maxDimension);
-      return Uint8List.fromList(img.encodeJpg(resized, quality: 70));
-    }
-    final resized = img.copyResize(image, width: payload.maxDimension);
-    return Uint8List.fromList(img.encodeJpg(resized, quality: 70));
+    final bytes = file.readAsBytesSync();
+    final decoded = img.decodeImage(bytes);
+    if (decoded == null) return null;
+
+    final oriented = img.bakeOrientation(decoded);
+    final resized = oriented.width >= oriented.height
+        ? img.copyResize(oriented, width: payload.maxDimension)
+        : img.copyResize(oriented, height: payload.maxDimension);
+    return Uint8List.fromList(img.encodeJpg(resized, quality: 75));
   } catch (_) {
     return null;
   }
+}
+
+class _TelegramChunkException implements Exception {
+  final dynamic errorCode;
+  final String message;
+  _TelegramChunkException(this.errorCode, this.message);
+
+  int? get floodWaitSeconds {
+    final match = RegExp(r'FLOOD_WAIT_(\d+)|retry(?:_after)?\s*[:=]?\s*(\d+)', caseSensitive: false).firstMatch(message);
+    if (match != null) {
+      return int.tryParse(match.group(1) ?? match.group(2) ?? '');
+    }
+    if (errorCode == 429) return 15;
+    return null;
+  }
+
+  @override
+  String toString() => errorCode != null ? '[$errorCode] $message' : message;
 }
 
 class UploadQueueService {
@@ -151,6 +165,9 @@ class UploadQueueService {
 
   // Maps fileId -> active temp upload directory for cleanup
   final Map<String, Directory> _activeUploadDirs = {};
+
+  // Per-account FloodWait cooldown so concurrent chunks pause when Telegram rate-limits an account
+  final Map<String, DateTime> _accountCooldownUntil = {};
 
   // ── Confirmation timeout ──
   // If updateMessageSendSucceeded hasn't arrived for all chunks within this
@@ -553,38 +570,14 @@ class UploadQueueService {
 
           if (matchKey != null) {
             final info = _uploadMessageMap[matchKey]!;
-            _fileAbortReasons[info.fileId] = reason;
-            await (_db.update(_db.transferQueue)
-              ..where((q) => q.id.equals(info.queueId)))
-              .write(TransferQueueCompanion(
-                status: const drift.Value('FAILED'),
-                errorMessage: drift.Value(reason),
-              ));
+            AppLogger.warning('TDLib updateMessageSendFailed for chunk ${info.chunkIndex}/${info.totalChunks} of ${info.fileName}: $reason — delegating to per-chunk retry loop');
 
-            NotificationService.instance.showUploadFailed(
-              NotificationService.instance.getSafeNotificationId(info.queueId),
-              info.fileName,
-              reason,
-            );
             _uploadMessageMap.remove(matchKey);
-            _uploadFileIdMap.removeWhere((_, v) => v.queueId == info.queueId);
-            _uploadProgress.remove(info.fileId);
-            _pendingFinalization.remove(info.fileId);
-            _allChunksSentAt.remove(info.fileId);
-            _abortedFileIds.add(info.fileId);
+            _uploadFileIdMap.removeWhere((k, v) => v.queueId == info.queueId && v.chunkIndex == info.chunkIndex);
 
             final c = _chunkUploadedCompleters[info.fileId]?[info.chunkIndex];
             if (c != null && !c.isCompleted) {
-              c.completeError(Exception(reason));
-            }
-
-            // Clean up orphaned DB records (file + chunks) so incomplete uploads don't persist
-            try {
-              await (_db.delete(_db.chunks)..where((c) => c.fileId.equals(info.fileId))).go();
-              await (_db.delete(_db.files)..where((f) => f.id.equals(info.fileId))).go();
-              AppLogger.info('Cleaned up orphaned DB records for updateMessageSendFailed fileId=${info.fileId}');
-            } catch (cleanupErr) {
-              AppLogger.warning('Failed to clean up orphaned records on send failure: $cleanupErr');
+              c.completeError(_TelegramChunkException(errorCode, reason));
             }
           }
         }
@@ -1194,8 +1187,10 @@ class UploadQueueService {
           );
         }
 
-        final chunkCompleter = Completer<void>();
-        _chunkUploadedCompleters.putIfAbsent(fileId, () => {})[i] = chunkCompleter;
+        // Pacing delay for large multi-chunk files so Telegram anti-spam doesn't flag 200+ rapid uploads
+        if (totalChunks > 10 && i > 0) {
+          await Future.delayed(const Duration(milliseconds: 250));
+        }
 
         UploadFileLogger.instance.logChunk(i, totalChunks);
 
@@ -1211,7 +1206,6 @@ class UploadQueueService {
           totalChunks: totalChunks,
           caption: chunkCaption,
           chunkHash: chunkIdentifier,
-          chunkCompleter: chunkCompleter,
         ).whenComplete(() {
           inFlightFutures.remove(future);
         });
@@ -1252,9 +1246,21 @@ class UploadQueueService {
         }
       } catch (_) {}
 
+      // Keep confirmed chunks for multi-chunk files so Retry resumes instead of re-uploading GBs!
       try {
-        await (_db.delete(_db.chunks)..where((c) => c.fileId.equals(fileId))).go();
-        await (_db.delete(_db.files)..where((f) => f.id.equals(fileId))).go();
+        final confirmedCount = await (_db.select(_db.chunks)
+          ..where((c) => c.fileId.equals(fileId) & c.messageId.isNotNull() & c.messageId.isBiggerThanValue(0))
+        ).get();
+        if (confirmedCount.isEmpty) {
+          await (_db.delete(_db.chunks)..where((c) => c.fileId.equals(fileId))).go();
+          await (_db.delete(_db.files)..where((f) => f.id.equals(fileId))).go();
+        } else {
+          // Delete only unconfirmed chunk rows, keep confirmed ones for CAS deduplication on retry
+          await (_db.delete(_db.chunks)
+            ..where((c) => c.fileId.equals(fileId) & (c.messageId.isNull() | c.messageId.isSmallerOrEqualValue(0)))
+          ).go();
+          AppLogger.info('Preserved ${confirmedCount.length}/$totalChunks confirmed chunks for $fileId so Retry can resume.');
+        }
       } catch (_) {}
       return;
     }
@@ -1294,7 +1300,6 @@ class UploadQueueService {
     required int totalChunks,
     String? caption,
     String? chunkHash,
-    Completer<void>? chunkCompleter,
   }) async {
     AppLogger.info('_uploadChunkWithTracking: chunk=$chunkIndex/$totalChunks fileId=$fileId captionPresent=${caption != null} captionLen=${caption?.length ?? 0}');
 
@@ -1310,11 +1315,23 @@ class UploadQueueService {
       throw Exception('Upload aborted for file $fileId');
     }
 
-    const maxRetries = 3;
+    const maxRetries = 6;
     for (var attempt = 0; attempt < maxRetries; attempt++) {
       if (_abortedFileIds.contains(fileId)) {
         throw Exception('Upload aborted for file $fileId');
       }
+
+      // Respect any active FloodWait cooldown on this account
+      final cooldownUntil = _accountCooldownUntil[client.accountId];
+      if (cooldownUntil != null && cooldownUntil.isAfter(DateTime.now())) {
+        final waitDur = cooldownUntil.difference(DateTime.now());
+        AppLogger.info('UploadQueue: Account ${client.accountId} cooling down for ${waitDur.inSeconds}s before chunk $chunkIndex');
+        await Future.delayed(waitDur);
+      }
+
+      final attemptCompleter = Completer<void>();
+      _chunkUploadedCompleters.putIfAbsent(fileId, () => {})[chunkIndex] = attemptCompleter;
+
       try {
         final chunkFile = File(chunkPath);
         int? chunkSize;
@@ -1406,18 +1423,16 @@ class UploadQueueService {
           AppLogger.info('Upload chunk $chunkIndex/$totalChunks sent (temp msg $messageId, awaiting server confirmation)');
 
           // Await completion of network upload for this chunk before freeing window slot
-          if (chunkCompleter != null) {
-            try {
-              await chunkCompleter.future.timeout(const Duration(minutes: 5));
-            } on TimeoutException {
-              final confirmed = await (_db.select(_db.chunks)
-                ..where((c) => c.fileId.equals(fileId) & c.chunkIndex.equals(chunkIndex))
-              ).getSingleOrNull();
-              if (confirmed != null && confirmed.messageId != null && confirmed.messageId! > 0) {
-                AppLogger.info('Chunk $chunkIndex completer timed out, but confirmed in DB (msgId=${confirmed.messageId}). Proceeding.');
-              } else {
-                rethrow;
-              }
+          try {
+            await attemptCompleter.future.timeout(const Duration(minutes: 10));
+          } on TimeoutException {
+            final confirmed = await (_db.select(_db.chunks)
+              ..where((c) => c.fileId.equals(fileId) & c.chunkIndex.equals(chunkIndex))
+            ).getSingleOrNull();
+            if (confirmed != null && confirmed.messageId != null && confirmed.messageId! > 0) {
+              AppLogger.info('Chunk $chunkIndex completer timed out, but confirmed in DB (msgId=${confirmed.messageId}). Proceeding.');
+            } else {
+              rethrow;
             }
           }
 
@@ -1440,7 +1455,15 @@ class UploadQueueService {
         AppLogger.error('Upload chunk $chunkIndex attempt ${attempt + 1}/$maxRetries failed', e, s);
 
         if (attempt < maxRetries - 1) {
-          final backoff = Duration(seconds: 2 * (attempt + 1));
+          Duration backoff;
+          if (e is _TelegramChunkException && e.floodWaitSeconds != null) {
+            final waitSec = e.floodWaitSeconds! + 2;
+            _accountCooldownUntil[client.accountId] = DateTime.now().add(Duration(seconds: waitSec));
+            backoff = Duration(seconds: waitSec);
+            AppLogger.warning('Telegram FloodWait for chunk $chunkIndex — pausing account ${client.accountId} for ${waitSec}s');
+          } else {
+            backoff = Duration(seconds: 3 * (attempt + 1));
+          }
           AppLogger.info('Retrying chunk $chunkIndex in ${backoff.inSeconds}s...');
           await Future.delayed(backoff);
         } else {
@@ -1719,7 +1742,7 @@ class UploadQueueService {
               _ThumbnailPayload(originalPath, 512),
             ),
             Future.delayed(
-              const Duration(seconds: 5),
+              const Duration(seconds: 12),
               () => null, // timeout sentinel
             ),
           ]);

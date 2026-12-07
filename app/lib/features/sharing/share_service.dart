@@ -1,10 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' show Random;
 
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart' as drift;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -817,36 +817,62 @@ class ShareService {
 
     if (file != null) {
       name = file.name;
-      final chunks = await (db.select(db.chunks)..where((c) => c.fileId.equals(file.id))).get();
+      final chunks = await (db.select(db.chunks)
+        ..where((c) => c.fileId.equals(file.id))
+        ..orderBy([(c) => drift.OrderingTerm.asc(c.chunkIndex)])
+      ).get();
       if (chunks.isEmpty) throw Exception('No uploaded chunks found for file: ${file.name}');
 
-      final int sourceChatId = chunks.first.channelId!;
-      final List<int> sourceMessageIds = chunks.map((c) => c.messageId!).toList();
-
-      // Forward chunks with robust error handling
-      List<int> newMsgIds = [];
-      try {
-        final forwardedMsgs = await telegram.sendRequest({
-          "@type": "forwardMessages",
-          "chat_id": shareChatId,
-          "from_chat_id": sourceChatId,
-          "message_ids": sourceMessageIds,
-          "send_copy": true,
-        });
-
-        if (forwardedMsgs['@type'] == 'error') {
-          // 400 error often means source messages no longer exist or channel is archived
-          AppLogger.warning('forwardMessages failed, trying alternative: ${forwardedMsgs['message']}');
-          // Fall back to resending the chunks one by one
-          newMsgIds = await _resendChunksDirect(telegram, sourceChatId, sourceMessageIds, shareChatId, chunks);
-        } else {
-          final List messagesList = forwardedMsgs['messages'] ?? [];
-          newMsgIds = messagesList.map((m) => m['id'] as int).toList();
-        }
-      } catch (e) {
-        AppLogger.warning('forwardMessages threw, trying alternative: $e');
-        newMsgIds = await _resendChunksDirect(telegram, sourceChatId, sourceMessageIds, shareChatId, chunks);
+      // Group chunks by source channel and forward in batches of max 100
+      // (Telegram rejects >100 message_ids in a single forwardMessages call, e.g. 4GB+ videos have 200+ chunks)
+      final Map<int, int> forwardedMapping = {};
+      final Map<int, List<ChunkData>> channelChunkGroups = {};
+      for (final c in chunks) {
+        final cid = c.channelId!;
+        channelChunkGroups.putIfAbsent(cid, () => []).add(c);
       }
+
+      for (final entry in channelChunkGroups.entries) {
+        final sourceChatId = entry.key;
+        final chanChunks = entry.value;
+
+        for (var i = 0; i < chanChunks.length; i += 100) {
+          final batchChunks = chanChunks.sublist(i, (i + 100) < chanChunks.length ? i + 100 : chanChunks.length);
+          final batchMsgIds = batchChunks.map((c) => c.messageId!).toList();
+
+          List<int> batchNewIds = [];
+          try {
+            final forwardedMsgs = await telegram.sendRequest({
+              "@type": "forwardMessages",
+              "chat_id": shareChatId,
+              "from_chat_id": sourceChatId,
+              "message_ids": batchMsgIds,
+              "send_copy": true,
+            });
+
+            if (forwardedMsgs['@type'] == 'error') {
+              AppLogger.warning('forwardMessages batch failed (${forwardedMsgs['message']}), falling back to direct re-send');
+              batchNewIds = await _resendChunksDirect(telegram, sourceChatId, batchMsgIds, shareChatId, batchChunks);
+            } else {
+              final List messagesList = forwardedMsgs['messages'] ?? [];
+              batchNewIds = await _waitForMessagesSend(telegram, messagesList);
+            }
+          } catch (e) {
+            AppLogger.warning('forwardMessages batch threw, trying alternative: $e');
+            batchNewIds = await _resendChunksDirect(telegram, sourceChatId, batchMsgIds, shareChatId, batchChunks);
+          }
+
+          for (var j = 0; j < batchChunks.length && j < batchNewIds.length; j++) {
+            forwardedMapping[batchChunks[j].chunkIndex ?? (i + j)] = batchNewIds[j];
+            allForwardedMessageIds.add(batchNewIds[j]);
+          }
+        }
+      }
+
+      final List<int> newMsgIds = List<int>.generate(
+        chunks.length,
+        (idx) => forwardedMapping[chunks[idx].chunkIndex ?? idx]!,
+      );
 
       final keyAndIv = await _decryptFileDekAndIv(file);
       final dekBytes = keyAndIv[0];
@@ -926,7 +952,7 @@ class ShareService {
           }
 
           final List messagesList = res['messages'] ?? [];
-          final List<int> newMsgIds = messagesList.map((m) => m['id'] as int).toList();
+          final List<int> newMsgIds = await _waitForMessagesSend(telegram, messagesList);
           allForwardedMessageIds.addAll(newMsgIds);
 
           for (var j = 0; j < batch.length; j++) {
@@ -996,7 +1022,11 @@ class ShareService {
       throw Exception('Failed to post share manifest to Telegram channel: ${sentManifestMsg['message']}');
     }
 
-    final int manifestMessageId = sentManifestMsg['id'];
+    final int manifestMessageId = await _waitForMessageSend(
+      telegram,
+      sentManifestMsg['id'] as int,
+      sentManifestMsg,
+    );
     
     // Add the manifest message itself to the list of message IDs for revocation
     allForwardedMessageIds.add(manifestMessageId);
@@ -1182,6 +1212,7 @@ class ShareService {
     String url, {
     String? password,
     String? targetFolderId,
+    String? localDownloadDir,
     Future<bool> Function(int totalSize, double speedBytesPerSec)? onConfirm,
   }) async {
     final uri = Uri.parse(url);
@@ -1257,28 +1288,117 @@ class ShareService {
     try {
       // 4. Fetch the Share Manifest message from the Public Share Channel
       final primaryClient = readyClients.first;
+      try {
+        await primaryClient.sendRequest({
+          "@type": "getChat",
+          "chat_id": shareChannelId,
+        });
+      } catch (_) {}
       await primaryClient.openChat(shareChannelId);
 
       Map<String, dynamic>? manifestMsg;
+
+      // 4a. Check local cache via getMessages / getMessage
       try {
         final res = await primaryClient.getMessages(shareChannelId, [manifestMessageId]);
         final messages = res['messages'] as List<dynamic>?;
-        if (messages != null && messages.isNotEmpty && messages.first != null) {
+        if (messages != null && messages.isNotEmpty && messages.first != null && messages.first['@type'] != 'error') {
           manifestMsg = messages.first as Map<String, dynamic>;
         }
       } catch (e) {
-        AppLogger.warning('ShareService: getMessages failed for manifest, attempting getMessage: $e');
+        AppLogger.warning('ShareService: getMessages failed for manifest: $e');
       }
 
-      if (manifestMsg == null) {
+      if (manifestMsg == null || manifestMsg['@type'] == 'error') {
         try {
-          manifestMsg = await primaryClient.sendRequest({
+          final res = await primaryClient.sendRequest({
             "@type": "getMessage",
             "chat_id": shareChannelId,
             "message_id": manifestMessageId,
           });
+          if (res['@type'] != 'error') {
+            manifestMsg = res;
+          }
         } catch (e) {
-          AppLogger.error('ShareService: getMessage also failed: $e');
+          AppLogger.warning('ShareService: getMessage failed: $e');
+        }
+      }
+
+      // 4b. Query Telegram server via getChatHistory around manifestMessageId
+      if (manifestMsg == null || manifestMsg['@type'] == 'error') {
+        try {
+          final historyRes = await primaryClient.sendRequest({
+            "@type": "getChatHistory",
+            "chat_id": shareChannelId,
+            "from_message_id": manifestMessageId,
+            "offset": -5,
+            "limit": 15,
+            "only_local": false,
+          });
+          final msgs = historyRes['messages'] as List<dynamic>?;
+          if (msgs != null && msgs.isNotEmpty) {
+            manifestMsg = msgs.firstWhere(
+              (m) => m != null && m['id'] == manifestMessageId,
+              orElse: () => null,
+            ) as Map<String, dynamic>?;
+          }
+        } catch (e) {
+          AppLogger.warning('ShareService: getChatHistory from manifestMessageId failed: $e');
+        }
+      }
+
+      // 4c. Server scan fallback: query latest chat history and match ID or decrypt candidate payload
+      if (manifestMsg == null || manifestMsg['@type'] == 'error') {
+        for (var attempt = 0; attempt < 2 && (manifestMsg == null || manifestMsg['@type'] == 'error'); attempt++) {
+          if (attempt > 0) {
+            await Future.delayed(const Duration(milliseconds: 1500));
+          }
+          try {
+            final historyRes = await primaryClient.sendRequest({
+              "@type": "getChatHistory",
+              "chat_id": shareChannelId,
+              "from_message_id": 0,
+              "offset": 0,
+              "limit": 50,
+              "only_local": false,
+            });
+            final msgs = historyRes['messages'] as List<dynamic>?;
+            if (msgs != null && msgs.isNotEmpty) {
+              // 1. Direct ID match
+              manifestMsg = msgs.firstWhere(
+                (m) => m != null && m['id'] == manifestMessageId,
+                orElse: () => null,
+              ) as Map<String, dynamic>?;
+
+              // 2. Cryptographic payload match
+              if (manifestMsg == null) {
+                for (final m in msgs) {
+                  if (m == null) continue;
+                  final content = m['content'];
+                  if (content != null && content['@type'] == 'messageText') {
+                    final text = content['text']?['text'] as String?;
+                    if (text != null && text.contains('SHARE_MANIFEST_v1')) {
+                      final lines = text.split('\n');
+                      final candidateCipher = lines.lastWhere((l) => l.trim().isNotEmpty).trim();
+                      try {
+                        final candidateJson = await _decryptData(candidateCipher, keyBytes);
+                        final candidateMap = jsonDecode(candidateJson);
+                        if (candidateMap is Map) {
+                          AppLogger.info('ShareService: Successfully matched manifest payload from channel history (Msg ID: ${m['id']})');
+                          manifestMsg = m as Map<String, dynamic>;
+                          break;
+                        }
+                      } catch (_) {
+                        // Not matching this key/share
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            AppLogger.warning('ShareService: Fallback getChatHistory attempt $attempt failed: $e');
+          }
         }
       }
 
@@ -1408,6 +1528,7 @@ class ShareService {
         'channelId': shareChannelId,
         'manifestMessageId': manifestMessageId,
         'targetFolderId': targetFolderId,
+        'localDownloadDir': localDownloadDir,
         'name': name,
         'totalSize': totalSize,
         'bytesTransferred': 0,
@@ -1416,42 +1537,48 @@ class ShareService {
         'foldersToCreate': foldersToCreate,
         'filesToCopy': filesToCopy,
       };
-      await _saveImportState(shareId, state);
-
-      // Reconstruct Database records and download/re-encrypt chunks
-      final db = _ref.read(databaseProvider);
-      final receiverMasterKey = _ref.read(masterKeyProvider);
-      if (receiverMasterKey == null) throw Exception("Vault is locked. Cannot import.");
-
       final settingsRepo = _ref.read(settingsRepositoryProvider);
-      var activeChannelStr = await settingsRepo.getSetting('active_channel_id');
-      if (activeChannelStr == null || activeChannelStr.isEmpty) {
-        final storageListJson = await settingsRepo.getSetting('storage_channels_list');
-        if (storageListJson != null && storageListJson.isNotEmpty) {
-          try {
-            final List<dynamic> list = jsonDecode(storageListJson);
-            if (list.isNotEmpty && list.first['id'] != null) {
-              activeChannelStr = list.first['id'].toString();
-              await settingsRepo.setSetting('active_channel_id', activeChannelStr);
-            }
-          } catch (_) {}
+
+      if (localDownloadDir != null && localDownloadDir.isNotEmpty) {
+        // Direct Local Download Mode (no cloud re-encryption or re-upload)
+        await _executeLocalDownloadLoop(state, localDownloadDir);
+      } else {
+        await _saveImportState(shareId, state);
+
+        // Reconstruct Database records and download/re-encrypt chunks
+        final db = _ref.read(databaseProvider);
+        final receiverMasterKey = _ref.read(masterKeyProvider);
+        if (receiverMasterKey == null) throw Exception("Vault is locked. Cannot import.");
+
+        var activeChannelStr = await settingsRepo.getSetting('active_channel_id');
+        if (activeChannelStr == null || activeChannelStr.isEmpty) {
+          final storageListJson = await settingsRepo.getSetting('storage_channels_list');
+          if (storageListJson != null && storageListJson.isNotEmpty) {
+            try {
+              final List<dynamic> list = jsonDecode(storageListJson);
+              if (list.isNotEmpty && list.first['id'] != null) {
+                activeChannelStr = list.first['id'].toString();
+                await settingsRepo.setSetting('active_channel_id', activeChannelStr);
+              }
+            } catch (_) {}
+          }
         }
-      }
-      if (activeChannelStr == null || activeChannelStr.isEmpty) {
-        throw Exception("No active storage channel configured. Cannot import file.");
-      }
-      final int receiverChannelId = int.parse(activeChannelStr);
+        if (activeChannelStr == null || activeChannelStr.isEmpty) {
+          throw Exception("No active storage channel configured. Cannot import file.");
+        }
+        final int receiverChannelId = int.parse(activeChannelStr);
 
-      // Execute import loop
-      await _executeImportLoop(state, db, receiverMasterKey, receiverChannelId);
+        // Execute import loop
+        await _executeImportLoop(state, db, receiverMasterKey, receiverChannelId);
 
-      // Success cleanup
-      state['status'] = 'completed';
-      await settingsRepo.setSetting('import_task_${shareId}_state', '');
-      final activeTasksStr = await settingsRepo.getSetting('active_import_tasks') ?? '[]';
-      final List<dynamic> activeTasks = jsonDecode(activeTasksStr);
-      activeTasks.remove(shareId);
-      await settingsRepo.setSetting('active_import_tasks', jsonEncode(activeTasks));
+        // Success cleanup
+        state['status'] = 'completed';
+        await settingsRepo.setSetting('import_task_${shareId}_state', '');
+        final activeTasksStr = await settingsRepo.getSetting('active_import_tasks') ?? '[]';
+        final List<dynamic> activeTasks = jsonDecode(activeTasksStr);
+        activeTasks.remove(shareId);
+        await settingsRepo.setSetting('active_import_tasks', jsonEncode(activeTasks));
+      }
 
       // Leave channel
       for (final client in readyClients) {
@@ -1619,6 +1746,126 @@ class ShareService {
     }
   }
 
+  /// Direct Local Download Mode: downloads and decrypts shared files straight to [localDownloadDir]
+  /// without re-encrypting or re-uploading to the recipient's Telegram cloud.
+  Future<void> _executeLocalDownloadLoop(
+    Map<String, dynamic> state,
+    String localDownloadDir,
+  ) async {
+    final foldersToCreate = state['foldersToCreate'] as List;
+    final filesToCopy = state['filesToCopy'] as Map<String, dynamic>;
+    final rootDir = Directory(localDownloadDir);
+    if (!await rootDir.exists()) {
+      await rootDir.create(recursive: true);
+    }
+
+    // Build folderId -> local Directory path mapping
+    final Map<String, String> folderPathMap = {};
+    for (final folderObj in foldersToCreate) {
+      final fMap = folderObj as Map<String, dynamic>;
+      final id = fMap['id'] as String;
+      final safeFolderName = (fMap['name'] as String).replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final parentId = fMap['parentId'] as String?;
+      final parentPath = (parentId != null && folderPathMap.containsKey(parentId))
+          ? folderPathMap[parentId]!
+          : rootDir.path;
+      final dirPath = '$parentPath${Platform.pathSeparator}$safeFolderName';
+      await Directory(dirPath).create(recursive: true);
+      folderPathMap[id] = dirPath;
+    }
+
+    final engine = EncryptionEngine();
+    final readyClients = _ref.read(telegramManagerProvider)
+        .where((c) => c.authState == TelegramAuthState.ready)
+        .toList();
+    if (readyClients.isEmpty) throw Exception("No active Telegram accounts logged in.");
+    final primaryClient = readyClients.first;
+
+    for (final entry in filesToCopy.entries) {
+      final fileData = entry.value as Map<String, dynamic>;
+      final rawName = fileData['name'] as String;
+      final safeName = rawName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+      final folderId = fileData['folderId'] as String?;
+      final targetDir = (folderId != null && folderPathMap.containsKey(folderId))
+          ? folderPathMap[folderId]!
+          : rootDir.path;
+
+      // Avoid overwriting existing file by appending counter if needed
+      var outputPath = '$targetDir${Platform.pathSeparator}$safeName';
+      var outFile = File(outputPath);
+      if (await outFile.exists()) {
+        final dotIdx = safeName.lastIndexOf('.');
+        final base = dotIdx > 0 ? safeName.substring(0, dotIdx) : safeName;
+        final ext = dotIdx > 0 ? safeName.substring(dotIdx) : '';
+        var counter = 1;
+        while (await outFile.exists()) {
+          outputPath = '$targetDir${Platform.pathSeparator}${base}_($counter)$ext';
+          outFile = File(outputPath);
+          counter++;
+        }
+      }
+
+      final senderDekBytes = base64Decode(fileData['dek'] as String);
+      final senderCtrIvBytes = fileData['ctr_iv'] != null ? base64Decode(fileData['ctr_iv'] as String) : null;
+      final chunks = fileData['chunks'] as List;
+
+      var globalByteOffset = 0;
+      for (var i = 0; i < chunks.length; i++) {
+        final chunkData = chunks[i] as Map<String, dynamic>;
+        final chunkSize = chunkData['size'] as int? ?? 0;
+        final senderChannelId = chunkData['channel_id'] as int;
+        final senderMessageId = chunkData['message_id'] as int;
+
+        File? senderChunkFile;
+        Exception? lastErr;
+        final preferredClient = readyClients[i % readyClients.length];
+        final clientsToTry = [
+          preferredClient,
+          if (preferredClient != primaryClient) primaryClient,
+        ];
+
+        for (final client in clientsToTry) {
+          try {
+            senderChunkFile = await _downloadTelegramMessageDocumentWithClient(
+              client,
+              senderChannelId,
+              senderMessageId,
+              expectedSize: chunkSize,
+              chunkIndex: i,
+              totalChunks: chunks.length,
+            );
+            break;
+          } catch (e) {
+            lastErr = e is Exception ? e : Exception(e.toString());
+          }
+        }
+
+        if (senderChunkFile == null) {
+          throw lastErr ?? Exception("Failed to retrieve chunk message: Message not found");
+        }
+
+        try {
+          await engine.decryptDiskToStream(
+            encryptedChunkFile: senderChunkFile,
+            outputFile: outFile,
+            dekBytes: senderDekBytes,
+            append: i > 0,
+            ctrIv: senderCtrIvBytes,
+            globalByteOffset: globalByteOffset,
+          );
+        } finally {
+          try {
+            if (await senderChunkFile.exists()) await senderChunkFile.delete();
+          } catch (_) {}
+        }
+
+        globalByteOffset += chunkSize;
+      }
+
+      AppLogger.info('ShareService: Direct local download complete -> $outputPath');
+    }
+  }
+
   void _buildFlatImportList(
     Map<String, dynamic> node,
     String? currentParentId,
@@ -1722,7 +1969,34 @@ class ShareService {
       final senderChannelId = chunkData['channel_id'] as int;
       final senderMessageId = chunkData['message_id'] as int;
 
-      final File senderChunkFile = await _downloadTelegramMessageDocumentWithClient(client, senderChannelId, senderMessageId);
+      File? senderChunkFile;
+      Exception? lastErr;
+      final primaryClient = readyClients.first;
+      final clientsToTry = [
+        client,
+        if (client != primaryClient) primaryClient,
+      ];
+
+      for (final downloadClient in clientsToTry) {
+        try {
+          senderChunkFile = await _downloadTelegramMessageDocumentWithClient(
+            downloadClient,
+            senderChannelId,
+            senderMessageId,
+            expectedSize: chunkSize,
+            chunkIndex: i,
+            totalChunks: chunks.length,
+          );
+          if (senderChunkFile != null) break;
+        } catch (e) {
+          lastErr = e is Exception ? e : Exception(e.toString());
+        }
+      }
+
+      if (senderChunkFile == null) {
+        throw lastErr ?? Exception("Failed to retrieve chunk message: Message not found");
+      }
+
       final File tempPlaintextChunkFile = File('${tempDir.path}/temp_plaintext_${fileId}_$i.tmp');
       final File receiverChunkFile = File('${tempDir.path}/temp_encrypted_${fileId}_$i.tmp');
 
@@ -1865,7 +2139,14 @@ class ShareService {
     });
   }
 
-  Future<File> _downloadTelegramMessageDocumentWithClient(TelegramService client, int channelId, int messageId) async {
+  Future<File> _downloadTelegramMessageDocumentWithClient(
+    TelegramService client,
+    int channelId,
+    int messageId, {
+    int? expectedSize,
+    int? chunkIndex,
+    int? totalChunks,
+  }) async {
     Map<String, dynamic>? message;
     try {
       message = await client.sendRequest({
@@ -1881,11 +2162,94 @@ class ShareService {
         await client.openChat(channelId);
         final res = await client.getMessages(channelId, [messageId]);
         final messages = res['messages'] as List<dynamic>?;
-        if (messages != null && messages.isNotEmpty && messages.first != null) {
+        if (messages != null && messages.isNotEmpty && messages.first != null && messages.first['@type'] != 'error') {
           message = messages.first as Map<String, dynamic>;
         }
       } catch (e) {
         AppLogger.warning('ShareService: openChat/getMessages failed for chunk: $e');
+      }
+    }
+
+    if (message == null || message['@type'] == 'error') {
+      try {
+        final historyRes = await client.sendRequest({
+          "@type": "getChatHistory",
+          "chat_id": channelId,
+          "from_message_id": messageId,
+          "offset": -5,
+          "limit": 10,
+          "only_local": false,
+        });
+        final msgs = historyRes['messages'] as List<dynamic>?;
+        if (msgs != null && msgs.isNotEmpty) {
+          message = msgs.firstWhere(
+            (m) => m != null && m['id'] == messageId,
+            orElse: () => null,
+          ) as Map<String, dynamic>?;
+        }
+      } catch (e) {
+        AppLogger.warning('ShareService: getChatHistory failed for chunk: $e');
+      }
+    }
+
+    // Full channel scan fallback if messageId was temporary or not found by ID
+    if (message == null || message['@type'] == 'error') {
+      try {
+        final historyRes = await client.sendRequest({
+          "@type": "getChatHistory",
+          "chat_id": channelId,
+          "from_message_id": 0,
+          "offset": 0,
+          "limit": 100,
+          "only_local": false,
+        });
+        final msgs = historyRes['messages'] as List<dynamic>?;
+        if (msgs != null && msgs.isNotEmpty) {
+          // 1. Direct ID match first
+          message = msgs.firstWhere(
+            (m) => m != null && m['id'] == messageId,
+            orElse: () => null,
+          ) as Map<String, dynamic>?;
+
+          // 2. Match document by size
+          if (message == null) {
+            final docMsgs = msgs.where((m) => m != null && m['content']?['@type'] == 'messageDocument').toList();
+            if (expectedSize != null && expectedSize > 0) {
+              final sizeMatches = docMsgs.where((m) {
+                final doc = m['content']?['document']?['document'];
+                final size = doc?['size'] as int?;
+                return size == expectedSize;
+              }).toList();
+
+              if (sizeMatches.length == 1) {
+                message = sizeMatches.first as Map<String, dynamic>;
+                AppLogger.info('ShareService: Recovered chunk message by exact size match ($expectedSize bytes, ID: ${message['id']})');
+              } else if (sizeMatches.isNotEmpty && chunkIndex != null) {
+                final ordered = sizeMatches.reversed.toList();
+                if (chunkIndex < ordered.length) {
+                  message = ordered[chunkIndex] as Map<String, dynamic>;
+                  AppLogger.info('ShareService: Recovered chunk message by size + index ($chunkIndex, ID: ${message['id']})');
+                }
+              }
+            }
+
+            // 3. Match by chronological document index
+            if (message == null && docMsgs.isNotEmpty) {
+              if (chunkIndex != null && totalChunks != null && docMsgs.length >= totalChunks) {
+                final orderedDocs = docMsgs.reversed.toList();
+                if (chunkIndex < orderedDocs.length) {
+                  message = orderedDocs[chunkIndex] as Map<String, dynamic>;
+                  AppLogger.info('ShareService: Recovered chunk message by sequential index ($chunkIndex/${orderedDocs.length}, ID: ${message['id']})');
+                }
+              } else if (docMsgs.length == 1) {
+                message = docMsgs.first as Map<String, dynamic>;
+                AppLogger.info('ShareService: Recovered single chunk message in channel (ID: ${message['id']})');
+              }
+            }
+          }
+        }
+      } catch (e) {
+        AppLogger.warning('ShareService: Full channel history scan failed: $e');
       }
     }
 
@@ -1993,7 +2357,8 @@ class ShareService {
           caption: chunks[i].hash,
         );
         if (sent['@type'] != 'error' && sent['id'] != null) {
-          newIds.add(sent['id'] as int);
+          final realId = await _waitForMessageSend(telegram, sent['id'] as int, sent);
+          newIds.add(realId);
         }
         await Future.delayed(const Duration(milliseconds: 250)); // Rate limiting
       } catch (e) {
@@ -2004,6 +2369,76 @@ class ShareService {
       throw Exception('Failed to forward or resend any chunks to the share channel.');
     }
     return newIds;
+  }
+
+  Future<int> _waitForMessageSend(TelegramService telegram, int messageId, Map<String, dynamic> msgObj) async {
+    if (msgObj['sending_state'] == null) return messageId;
+    try {
+      final confirmed = await telegram.tdlibEvents.firstWhere((e) {
+        if (e['@type'] == 'updateMessageSendSucceeded') {
+          final oldId = e['old_message_id'] as int?;
+          final m = e['message'] as Map<String, dynamic>?;
+          return oldId == messageId || m?['id'] == messageId;
+        }
+        return false;
+      }).timeout(const Duration(seconds: 8));
+      return confirmed['message']?['id'] as int? ?? messageId;
+    } catch (e) {
+      AppLogger.warning('ShareService: Timeout waiting for message send confirmation for $messageId: $e');
+      return messageId;
+    }
+  }
+
+  Future<List<int>> _waitForMessagesSend(TelegramService telegram, List<dynamic> messagesList) async {
+    final resultIds = <int>[];
+    final pendingOldIds = <int>{};
+    final oldToNew = <int, int>{};
+
+    for (final m in messagesList) {
+      final id = m['id'] as int;
+      if (m['sending_state'] != null) {
+        pendingOldIds.add(id);
+      } else {
+        oldToNew[id] = id;
+      }
+    }
+
+    if (pendingOldIds.isNotEmpty) {
+      final completer = Completer<void>();
+      late final StreamSubscription sub;
+      Timer? timer;
+
+      timer = Timer(const Duration(seconds: 30), () {
+        if (!completer.isCompleted) completer.complete();
+      });
+
+      sub = telegram.tdlibEvents.listen((e) {
+        if (e['@type'] == 'updateMessageSendSucceeded') {
+          final oldId = e['old_message_id'] as int?;
+          final newId = e['message']?['id'] as int?;
+          if (oldId != null && newId != null && pendingOldIds.contains(oldId)) {
+            oldToNew[oldId] = newId;
+            pendingOldIds.remove(oldId);
+            if (pendingOldIds.isEmpty && !completer.isCompleted) {
+              completer.complete();
+            }
+          }
+        }
+      });
+
+      try {
+        await completer.future;
+      } finally {
+        timer.cancel();
+        await sub.cancel();
+      }
+    }
+
+    for (final m in messagesList) {
+      final id = m['id'] as int;
+      resultIds.add(oldToNew[id] ?? id);
+    }
+    return resultIds;
   }
 }
 
