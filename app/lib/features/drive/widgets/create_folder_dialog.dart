@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -10,6 +11,7 @@ import '../../../core/providers.dart';
 import '../../../core/providers/repository_providers.dart';
 import '../../../core/providers/security_providers.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../data/db/database.dart';
 import '../../../domain/channel_load_balancer.dart';
 import '../../../domain/recovery/manifest_encoder.dart';
 import '../../telegram/telegram_manager.dart';
@@ -208,6 +210,7 @@ class _CreateFolderDialogState extends ConsumerState<CreateFolderDialog> {
             }
 
             final folderRepo = ref.read(folderRepositoryProvider);
+            final db = ref.read(databaseProvider);
             final currentId = ref.read(currentFolderIdProvider);
             
             final newFolderId = await folderRepo.createFolder(
@@ -256,7 +259,18 @@ class _CreateFolderDialogState extends ConsumerState<CreateFolderDialog> {
                     )
                   : ref.read(telegramServiceProvider.notifier);
 
-              await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
+              final sentMsg = await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
+              final msgId = await telegram.waitForPermanentMessageId(sentMsg);
+              if (msgId != null) {
+                await db.into(db.manifestMessages).insertOnConflictUpdate(
+                  ManifestMessagesCompanion.insert(
+                    id: newFolderId,
+                    channelId: drift.Value(chatId),
+                    telegramMessageId: drift.Value(msgId),
+                    manifestVersion: const drift.Value(1),
+                  ),
+                );
+              }
             } catch (e) {
               // Ignore sync errors here
             } finally {

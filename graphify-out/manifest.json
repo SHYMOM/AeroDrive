@@ -210,13 +210,13 @@
     "semantic_hash": ""
   },
   "app/lib/domain/download_queue_service.dart": {
-    "mtime": 1794452308.1134396,
-    "ast_hash": "c76da91ae6ca448f03921d575fd82b34",
+    "mtime": 1797420511.0448015,
+    "ast_hash": "f80463814ea1c2a682e7d545054290b1",
     "semantic_hash": ""
   },
   "app/lib/domain/folder_scanner.dart": {
-    "mtime": 1792604924.9363322,
-    "ast_hash": "a387a88f14dfb360ad380ae59bba6018",
+    "mtime": 1796984421.943495,
+    "ast_hash": "6be5fba7fb9dc2df9c5cc8fa44a71c75",
     "semantic_hash": ""
   },
   "app/lib/domain/notification_service.dart": {
@@ -250,18 +250,18 @@
     "semantic_hash": ""
   },
   "app/lib/domain/streaming/streaming_server.dart": {
-    "mtime": 1795923366.4679267,
-    "ast_hash": "664962389dab10ee1e701b740ed4d57a",
+    "mtime": 1797420510.986472,
+    "ast_hash": "1a4e1fe8cb6f3eedf00ea3aec61ea216",
     "semantic_hash": ""
   },
   "app/lib/domain/sync/config_sync_service.dart": {
-    "mtime": 1794489267.4931552,
-    "ast_hash": "56a5b0202299c8c08fe19875d19d6c88",
+    "mtime": 1797420345.5407426,
+    "ast_hash": "dfb5173d61beb4e7b4d2e782a7a40321",
     "semantic_hash": ""
   },
   "app/lib/domain/sync/realtime_sync_service.dart": {
-    "mtime": 1794488841.5893319,
-    "ast_hash": "45108881ec85b3919548d5f71ac0dc23",
+    "mtime": 1797420345.5793734,
+    "ast_hash": "ac827d174b92fd0019c96fc78f3099a6",
     "semantic_hash": ""
   },
   "app/lib/domain/thumbnail_cache_manager.dart": {
@@ -280,8 +280,8 @@
     "semantic_hash": ""
   },
   "app/lib/domain/upload_queue_service.dart": {
-    "mtime": 1795923427.097945,
-    "ast_hash": "d478b0228c5301d417d5432aee8ab52b",
+    "mtime": 1797420510.8213806,
+    "ast_hash": "af130f8112309614b0a906a04e74f6ca",
     "semantic_hash": ""
   },
   "app/lib/domain/video_thumbnail_service.dart": {
@@ -300,8 +300,8 @@
     "semantic_hash": ""
   },
   "app/lib/domain/webdav/webdav_server.dart": {
-    "mtime": 1795923386.562175,
-    "ast_hash": "f83681d6992b1a60c6b7d341b365cdbd",
+    "mtime": 1796984422.0919032,
+    "ast_hash": "1b8760a7ae49f0085f130825e78abb7b",
     "semantic_hash": ""
   },
   "app/lib/features/api/api_service.dart": {
@@ -335,7 +335,7 @@
     "semantic_hash": ""
   },
   "app/lib/features/drive/media_player_screen.dart": {
-    "mtime": 1795923407.769857,
+    "mtime": 1795924015.3026078,
     "ast_hash": "2cc019f19e5610edb77e3fe5c8cda9f9",
     "semantic_hash": ""
   },
@@ -350,12 +350,12 @@
     "semantic_hash": "d004b8f957ad1cac3c5a804e1ad6074b"
   },
   "app/lib/features/drive/widgets/create_folder_dialog.dart": {
-    "mtime": 1794452308.444871,
-    "ast_hash": "7c0e30711f496d123401589c5d2cc610",
+    "mtime": 1796984422.1445153,
+    "ast_hash": "70aa64a4a49b98182b438213145a7a4e",
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/file_grid_item.dart": {
-    "mtime": 1795923423.06835,
+    "mtime": 1795924015.3401752,
     "ast_hash": "0d0f6a34044d81992823f89b3e7d7ca9",
     "semantic_hash": ""
   },
@@ -385,8 +385,8 @@
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/folder_picker_dialog.dart": {
-    "mtime": 1793739954.0557,
-    "ast_hash": "27f1fe0856152da2180a3e26df53c6b8",
+    "mtime": 1796984422.2285385,
+    "ast_hash": "ebfe59d9255c8fd4fa07c0e1f8630c2e",
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/marquee_text.dart": {
@@ -450,8 +450,8 @@
     "semantic_hash": "fadafd16d2f25e3a461825fe16c9aceb"
   },
   "app/lib/features/media/media_screen.dart": {
-    "mtime": 1794402546.9702456,
-    "ast_hash": "f707e38ceca568ae380170cf5ed49b50",
+    "mtime": 1796983528.4071875,
+    "ast_hash": "41e60fc917e160200058d2bfd39b3079",
     "semantic_hash": ""
   },
   "app/lib/features/media/memories_screen.dart": {
@@ -670,7 +670,7 @@
     "semantic_hash": "a7a56f1d20e5e605d61f32207577b950"
   },
   "app/lib/features/sharing/import_link_dialog.dart": {
-    "mtime": 1795923510.8035262,
+    "mtime": 1795924015.371083,
     "ast_hash": "53794b39f6ff9cc2b1cf3d6ae2970761",
     "semantic_hash": ""
   },
@@ -680,8 +680,8 @@
     "semantic_hash": "bc80cbdeb8c6cad53506fdd7a1a827ac"
   },
   "app/lib/features/sharing/share_service.dart": {
-    "mtime": 1795923478.9063997,
-    "ast_hash": "e43a5e694999e775a41a23e713f8a421",
+    "mtime": 1796984261.0828974,
+    "ast_hash": "1ec9da0e45105f95c924355186956dc1",
     "semantic_hash": ""
   },
   "app/lib/features/sharing/sharing_screen.dart": {
@@ -720,8 +720,8 @@
     "semantic_hash": ""
   },
   "app/lib/features/telegram/telegram_service.dart": {
-    "mtime": 1795824710.3144853,
-    "ast_hash": "07d3cdf472065eb87418dc1aad83ff8b",
+    "mtime": 1796984089.4308648,
+    "ast_hash": "1d79af08410c505648b02ad641accb1b",
     "semantic_hash": ""
   },
   "app/lib/features/transfers/transfers_screen.dart": {
@@ -735,8 +735,8 @@
     "semantic_hash": ""
   },
   "app/lib/features/trash/trash_screen.dart": {
-    "mtime": 1794434178.6553597,
-    "ast_hash": "bd959c364489bfab13eaf08ef1ea822e",
+    "mtime": 1796984422.3057399,
+    "ast_hash": "583d1c5438f23d7c172764efae2aa4b4",
     "semantic_hash": ""
   },
   "app/lib/features/upload_queue/upload_queue_screen.dart": {
@@ -3125,8 +3125,8 @@
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/file_info_inspector.dart": {
-    "mtime": 1794488841.8493733,
-    "ast_hash": "478cfafd13273df7071c54dab072b97a",
+    "mtime": 1796983269.6265476,
+    "ast_hash": "35d0fd153cbf1cdb4662f3a81383900a",
     "semantic_hash": ""
   },
   "app/lib/features/transfers/widgets/floating_transfer_card.dart": {
@@ -3150,8 +3150,8 @@
     "semantic_hash": ""
   },
   "app/lib/domain/drive_operations_service.dart": {
-    "mtime": 1794485040.214768,
-    "ast_hash": "7ce8da3887ddf2aef9ad21ac1e94c463",
+    "mtime": 1796984421.885962,
+    "ast_hash": "d5c3d39a2539550f91b51880261dd2ac",
     "semantic_hash": ""
   },
   "app/lib/features/drive/widgets/rename_item_dialog.dart": {

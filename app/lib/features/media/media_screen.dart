@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/db/database.dart';
+import '../../domain/sync/realtime_sync_service.dart';
 import '../gallery/thumbnail_service.dart';
 import '../places/places_service.dart';
 import '../preview/preview_router.dart';
@@ -256,10 +257,12 @@ class _MediaScreenState extends ConsumerState<MediaScreen> {
                   color: AppColors.primary,
                   backgroundColor: AppColors.surfaceElevated,
                   onRefresh: () async {
-                    ref.invalidate(allMediaFilesProvider);
-                    ref.invalidate(allMediaFoldersProvider);
-                    ref.invalidate(exploreDataProvider);
-                    await Future.delayed(const Duration(milliseconds: 500));
+                    await ref.read(realtimeSyncServiceProvider).catchUp(force: true);
+                    if (mounted) {
+                      ref.invalidate(allMediaFilesProvider);
+                      ref.invalidate(allMediaFoldersProvider);
+                      ref.invalidate(exploreDataProvider);
+                    }
                   },
                   child: _buildBody(),
                 ),

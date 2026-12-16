@@ -13,6 +13,7 @@ import '../../core/providers/repository_providers.dart';
 import '../../core/providers/security_providers.dart';
 import '../../data/db/database.dart';
 import '../../features/drive/providers/drive_providers.dart';
+import '../../features/media/media_screen.dart';
 import '../../features/telegram/telegram_service.dart';
 import '../../features/trash/trash_screen.dart';
 import '../drive_operations_service.dart';
@@ -261,7 +262,7 @@ class ConfigSyncService {
       final List<String> list = existingJson != null ? List<String>.from(jsonDecode(existingJson)) : [];
       list.addAll(fileIds);
       final capped = list.toSet().toList();
-      if (capped.length > 500) capped.removeRange(0, capped.length - 500);
+      if (capped.length > 5000) capped.removeRange(0, capped.length - 5000);
       await settingsRepo.setSetting('tombstone_deleted_files', jsonEncode(capped));
     }
     if (folderIds != null && folderIds.isNotEmpty) {
@@ -269,7 +270,7 @@ class ConfigSyncService {
       final List<String> list = existingJson != null ? List<String>.from(jsonDecode(existingJson)) : [];
       list.addAll(folderIds);
       final capped = list.toSet().toList();
-      if (capped.length > 500) capped.removeRange(0, capped.length - 500);
+      if (capped.length > 5000) capped.removeRange(0, capped.length - 5000);
       await settingsRepo.setSetting('tombstone_deleted_folders', jsonEncode(capped));
     }
     await syncConfigToChannel();
@@ -281,14 +282,45 @@ class ConfigSyncService {
       final db = _ref.read(databaseProvider);
       var dbChanged = false;
 
-      // 1. Permanently deleted items (tombstones)
-      final deletedFileIds = (configMap['deleted_file_ids'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-      final deletedFolderIds = (configMap['deleted_folder_ids'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+      // 1. Permanently deleted items (tombstones) — cascade folder deletions recursively!
+      final deletedFileIds = (configMap['deleted_file_ids'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ?? <String>{};
+      final deletedFolderIds = (configMap['deleted_folder_ids'] as List<dynamic>?)?.map((e) => e.toString()).toSet() ?? <String>{};
+
+      if (deletedFolderIds.isNotEmpty) {
+        final queue = deletedFolderIds.toList();
+        while (queue.isNotEmpty) {
+          final batch = queue.toList();
+          queue.clear();
+          final childFiles = await (db.select(db.files)..where((f) => f.folderId.isIn(batch))).get();
+          for (final cf in childFiles) {
+            deletedFileIds.add(cf.id);
+          }
+          final childFolders = await (db.select(db.folders)..where((f) => f.parentId.isIn(batch))).get();
+          for (final sub in childFolders) {
+            if (deletedFolderIds.add(sub.id)) {
+              queue.add(sub.id);
+            }
+          }
+        }
+      }
 
       if (deletedFileIds.isNotEmpty) {
-        final deletedChunksCount = await (db.delete(db.chunks)..where((c) => c.fileId.isIn(deletedFileIds))).go();
-        final deletedThumbCount = await (db.delete(db.thumbnails)..where((t) => t.fileId.isIn(deletedFileIds))).go();
-        final deletedFilesCount = await (db.delete(db.files)..where((f) => f.id.isIn(deletedFileIds))).go();
+        final idList = deletedFileIds.toList();
+        final filesToPurge = await (db.select(db.files)..where((f) => f.id.isIn(idList))).get();
+        for (final f in filesToPurge) {
+          if (f.thumbnailPath != null) {
+            try {
+              final tf = File(f.thumbnailPath!);
+              if (await tf.exists()) await tf.delete();
+            } catch (_) {}
+          }
+        }
+        final deletedChunksCount = await (db.delete(db.chunks)..where((c) => c.fileId.isIn(idList))).go();
+        final deletedThumbCount = await (db.delete(db.thumbnails)..where((t) => t.fileId.isIn(idList))).go();
+        await (db.delete(db.fileTags)..where((ft) => ft.fileId.isIn(idList))).go();
+        await (db.delete(db.photoFaces)..where((pf) => pf.fileId.isIn(idList))).go();
+        await (db.delete(db.filePlaces)..where((fp) => fp.fileId.isIn(idList))).go();
+        final deletedFilesCount = await (db.delete(db.files)..where((f) => f.id.isIn(idList))).go();
         if (deletedFilesCount > 0 || deletedChunksCount > 0 || deletedThumbCount > 0) {
           dbChanged = true;
           AppLogger.info('ConfigSyncService: Purged $deletedFilesCount files and $deletedChunksCount chunks from tombstones');
@@ -296,7 +328,7 @@ class ConfigSyncService {
       }
 
       if (deletedFolderIds.isNotEmpty) {
-        final count = await (db.delete(db.folders)..where((f) => f.id.isIn(deletedFolderIds))).go();
+        final count = await (db.delete(db.folders)..where((f) => f.id.isIn(deletedFolderIds.toList()))).go();
         if (count > 0) {
           dbChanged = true;
           AppLogger.info('ConfigSyncService: Purged $count folders from tombstones');
@@ -322,7 +354,7 @@ class ConfigSyncService {
         }
       }
 
-      // 3. Trashed folders
+      // 3. Trashed folders (cascade to any local nested children too)
       final remoteTrashedFolders = (configMap['trashed_folders'] as Map<String, dynamic>?) ?? {};
       for (final entry in remoteTrashedFolders.entries) {
         final folderId = entry.key;
@@ -339,29 +371,58 @@ class ConfigSyncService {
           dbChanged = true;
           AppLogger.info('ConfigSyncService: Folder $folderId marked as trashed remotely');
         }
+
+        // Cascade trash to nested files and subfolders locally
+        final childFilesUpdated = await (db.update(db.files)
+          ..where((f) => f.folderId.equals(folderId) & f.deletedAt.isNull()))
+          .write(FilesCompanion(deletedAt: drift.Value(dt)));
+        if (childFilesUpdated > 0) dbChanged = true;
       }
 
-      // 4. Restored files/folders (items that are currently trashed locally, but NOT in remote trashed map and NOT in deleted list)
+      // 4. Restored files/folders — ONLY un-trash if the remote config is strictly newer
+      // than both our local config timestamp and the item's local deletedAt timestamp!
+      // This prevents a stale remote config (or in-flight syncConfigToChannel) from
+      // resurrecting newly trashed items back to Main Drive on Refresh.
+      final int remoteLwwMs = (configMap['lww_timestamp'] as num?)?.toInt() ?? 0;
+      final settingsRepo = _ref.read(settingsRepositoryProvider);
+      final int localLwwMs = int.tryParse(await settingsRepo.getSetting('config_lww_timestamp') ?? '') ?? 0;
+      var needsRemotePush = false;
+
       final localTrashedFiles = await (db.select(db.files)..where((f) => f.deletedAt.isNotNull())).get();
       for (final file in localTrashedFiles) {
         if (!remoteTrashedFiles.containsKey(file.id) && !deletedFileIds.contains(file.id)) {
-          // File was restored remotely
-          await (db.update(db.files)..where((f) => f.id.equals(file.id)))
-              .write(const FilesCompanion(deletedAt: drift.Value(null)));
-          dbChanged = true;
-          AppLogger.info('ConfigSyncService: File ${file.id} restored remotely');
+          final deletedAtMs = file.deletedAt?.millisecondsSinceEpoch ?? 0;
+          if (remoteLwwMs > localLwwMs && remoteLwwMs > deletedAtMs + 5000) {
+            // File was genuinely restored on another device after we trashed it
+            await (db.update(db.files)..where((f) => f.id.equals(file.id)))
+                .write(const FilesCompanion(deletedAt: drift.Value(null)));
+            dbChanged = true;
+            AppLogger.info('ConfigSyncService: File ${file.id} restored remotely');
+          } else {
+            needsRemotePush = true;
+          }
         }
       }
 
       final localTrashedFolders = await (db.select(db.folders)..where((f) => f.deletedAt.isNotNull())).get();
       for (final folder in localTrashedFolders) {
         if (!remoteTrashedFolders.containsKey(folder.id) && !deletedFolderIds.contains(folder.id)) {
-          // Folder was restored remotely
-          await (db.update(db.folders)..where((f) => f.id.equals(folder.id)))
-              .write(const FoldersCompanion(deletedAt: drift.Value(null)));
-          dbChanged = true;
-          AppLogger.info('ConfigSyncService: Folder ${folder.id} restored remotely');
+          final deletedAtMs = folder.deletedAt?.millisecondsSinceEpoch ?? 0;
+          if (remoteLwwMs > localLwwMs && remoteLwwMs > deletedAtMs + 5000) {
+            // Folder was genuinely restored on another device after we trashed it
+            await (db.update(db.folders)..where((f) => f.id.equals(folder.id)))
+                .write(const FoldersCompanion(deletedAt: drift.Value(null)));
+            dbChanged = true;
+            AppLogger.info('ConfigSyncService: Folder ${folder.id} restored remotely');
+          } else {
+            needsRemotePush = true;
+          }
         }
+      }
+
+      if (needsRemotePush) {
+        AppLogger.info('ConfigSyncService: Local trash state is newer than remote config — pushing local trash state to Telegram.');
+        Future.microtask(() => syncConfigToChannel());
       }
 
       // 5. Starred files (Favorites sync across devices)
@@ -431,11 +492,122 @@ class ConfigSyncService {
         _ref.read(dbRebuildVersionProvider.notifier).update((v) => v + 1);
         _ref.invalidate(folderContentsProvider);
         _ref.invalidate(trashedItemsProvider);
+        _ref.invalidate(exploreDataProvider);
+        _ref.invalidate(allMediaFilesProvider);
+        _ref.invalidate(allMediaFoldersProvider);
       }
       return dbChanged;
     } catch (e, s) {
       AppLogger.error('ConfigSyncService: Error applying remote drive state', e, s);
       return false;
+    }
+  }
+
+  /// Automatically purges items that have been in Trash for 30+ days.
+  Future<void> purgeExpiredTrash() async {
+    try {
+      final db = _ref.read(databaseProvider);
+      final cutoff = DateTime.now().subtract(const Duration(days: 30));
+
+      final expiredFolders = await (db.select(db.folders)
+        ..where((f) => f.deletedAt.isNotNull() & f.deletedAt.isSmallerOrEqualValue(cutoff)))
+        .get();
+      final expiredFiles = await (db.select(db.files)
+        ..where((f) => f.deletedAt.isNotNull() & f.deletedAt.isSmallerOrEqualValue(cutoff)))
+        .get();
+
+      if (expiredFolders.isEmpty && expiredFiles.isEmpty) return;
+
+      final expiredFileIds = expiredFiles.map((f) => f.id).toSet();
+      final expiredFolderIds = expiredFolders.map((f) => f.id).toSet();
+
+      // Include any nested files/folders inside expired folders
+      final queue = expiredFolderIds.toList();
+      while (queue.isNotEmpty) {
+        final batch = queue.toList();
+        queue.clear();
+        final childFiles = await (db.select(db.files)..where((f) => f.folderId.isIn(batch))).get();
+        for (final cf in childFiles) {
+          expiredFileIds.add(cf.id);
+        }
+        final childFolders = await (db.select(db.folders)..where((f) => f.parentId.isIn(batch))).get();
+        for (final sub in childFolders) {
+          if (expiredFolderIds.add(sub.id)) {
+            queue.add(sub.id);
+          }
+        }
+      }
+
+      // Delete Telegram messages for expired items
+      final telegram = _ref.read(telegramServiceProvider.notifier);
+      if (telegram.authState == TelegramAuthState.ready) {
+        final Map<int, Set<int>> channelMessageMap = {};
+        void addMsg(int? cid, int? mid) {
+          if (cid != null && mid != null && mid > 0) {
+            channelMessageMap.putIfAbsent(cid, () => {}).add(mid);
+          }
+        }
+
+        if (expiredFolderIds.isNotEmpty) {
+          final manifestIds = [...expiredFolderIds, ...expiredFolderIds.map((id) => 'folder_$id')];
+          final manifests = await (db.select(db.manifestMessages)..where((m) => m.id.isIn(manifestIds))).get();
+          for (final m in manifests) {
+            addMsg(m.channelId, m.telegramMessageId);
+          }
+        }
+
+        if (expiredFileIds.isNotEmpty) {
+          final files = await (db.select(db.files)..where((f) => f.id.isIn(expiredFileIds.toList()))).get();
+          for (final f in files) {
+            final chunks = await (db.select(db.chunks)..where((c) => c.fileId.equals(f.id))).get();
+            for (final c in chunks) {
+              addMsg(c.channelId, c.messageId);
+            }
+            if (f.manifestMessageId != null && chunks.isNotEmpty) {
+              addMsg(chunks.first.channelId, f.manifestMessageId);
+            }
+            addMsg(f.thumbnailChannelId, f.thumbnailMessageId);
+          }
+        }
+
+        for (final entry in channelMessageMap.entries) {
+          final mids = entry.value.toList();
+          for (var i = 0; i < mids.length; i += 100) {
+            final batch = mids.sublist(i, i + 100 > mids.length ? mids.length : i + 100);
+            try {
+              await telegram.sendRequest({
+                '@type': 'deleteMessages',
+                'chat_id': entry.key,
+                'message_ids': batch,
+                'revoke': true,
+              });
+            } catch (_) {}
+          }
+        }
+      }
+
+      final fIds = expiredFileIds.toList();
+      final dIds = expiredFolderIds.toList();
+      await db.transaction(() async {
+        if (fIds.isNotEmpty) {
+          await (db.delete(db.chunks)..where((c) => c.fileId.isIn(fIds))).go();
+          await (db.delete(db.thumbnails)..where((t) => t.fileId.isIn(fIds))).go();
+          await (db.delete(db.fileTags)..where((ft) => ft.fileId.isIn(fIds))).go();
+          await (db.delete(db.photoFaces)..where((pf) => pf.fileId.isIn(fIds))).go();
+          await (db.delete(db.filePlaces)..where((fp) => fp.fileId.isIn(fIds))).go();
+          await (db.delete(db.files)..where((f) => f.id.isIn(fIds))).go();
+        }
+        if (dIds.isNotEmpty) {
+          final manifestIds = [...dIds, ...dIds.map((id) => 'folder_$id')];
+          await (db.delete(db.manifestMessages)..where((m) => m.id.isIn(manifestIds))).go();
+          await (db.delete(db.folders)..where((f) => f.id.isIn(dIds))).go();
+        }
+      });
+
+      await recordPermanentDeletion(fileIds: fIds, folderIds: dIds);
+      AppLogger.info('ConfigSyncService: Auto-purged ${fIds.length} files and ${dIds.length} folders older than 30 days in Trash.');
+    } catch (e) {
+      AppLogger.warning('ConfigSyncService: purgeExpiredTrash error: $e');
     }
   }
 

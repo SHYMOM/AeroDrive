@@ -141,6 +141,7 @@ class _FolderPickerDialogState extends ConsumerState<FolderPickerDialog> {
     }
 
     final folderRepo = ref.read(folderRepositoryProvider);
+    final db = ref.read(databaseProvider);
     final newFolderId = await folderRepo.createFolder(
       name: name,
       parentId: _currentFolderId,
@@ -181,7 +182,18 @@ class _FolderPickerDialogState extends ConsumerState<FolderPickerDialog> {
               )
             : ref.read(telegramServiceProvider.notifier);
 
-        await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
+        final sentMsg = await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
+        final msgId = await telegram.waitForPermanentMessageId(sentMsg);
+        if (msgId != null) {
+          await db.into(db.manifestMessages).insertOnConflictUpdate(
+            ManifestMessagesCompanion.insert(
+              id: newFolderId,
+              channelId: Value(chatId),
+              telegramMessageId: Value(msgId),
+              manifestVersion: const Value(1),
+            ),
+          );
+        }
       } catch (_) {
       } finally {
         if (tempFile != null && await tempFile.exists()) {

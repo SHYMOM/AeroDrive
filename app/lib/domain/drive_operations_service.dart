@@ -379,7 +379,7 @@ class DriveOperationsService {
         }
 
         final sentMsg = await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
-        final msgId = sentMsg['id'] as int?;
+        final msgId = await telegram.waitForPermanentMessageId(sentMsg);
         if (msgId != null) {
           await db.into(db.manifestMessages).insertOnConflictUpdate(
             ManifestMessagesCompanion.insert(

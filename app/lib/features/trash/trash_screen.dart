@@ -1,5 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,10 +11,15 @@ import 'package:go_router/go_router.dart';
 import '../../core/logger.dart';
 import '../../core/providers.dart';
 import '../../core/providers/repository_providers.dart';
+import '../../core/providers/security_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/db/database.dart';
+import '../../domain/recovery/manifest_encoder.dart';
 import '../../domain/sync/config_sync_service.dart';
+import '../drive/providers/drive_providers.dart';
 import '../drive/widgets/file_type_icon.dart';
+import '../media/media_screen.dart';
+import '../sharing/share_service.dart';
 import '../telegram/telegram_manager.dart';
 import '../telegram/telegram_service.dart';
 
@@ -76,70 +84,32 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
 
     final db = ref.read(databaseProvider);
 
-    // 1. Collect ALL trashed files (including files inside trashed folders)
+    // 1. Collect ALL trashed files and folders (recursively including nested subfolders/files)
     final trashedFiles = await (db.select(db.files)..where((f) => f.deletedAt.isNotNull())).get();
     final trashedFolders = await (db.select(db.folders)..where((f) => f.deletedAt.isNotNull())).get();
 
-    final folderIds = trashedFolders.map((f) => f.id).toSet();
-    List<FileData> allFilesToDelete = [...trashedFiles];
-    for (final folderId in folderIds) {
-      final filesInFolder = await (db.select(db.files)..where((f) => f.folderId.equals(folderId))).get();
-      for (final file in filesInFolder) {
-        if (!allFilesToDelete.any((f) => f.id == file.id)) {
-          allFilesToDelete.add(file);
-        }
+    final Map<String, FolderData> allFoldersMap = {for (final f in trashedFolders) f.id: f};
+    final Map<String, FileData> allFilesMap = {for (final f in trashedFiles) f.id: f};
+
+    for (final folder in trashedFolders) {
+      final tree = await _collectFolderTreeRecursive(db, folder.id);
+      for (final sub in tree.folders) {
+        allFoldersMap[sub.id] = sub;
+      }
+      for (final file in tree.files) {
+        allFilesMap[file.id] = file;
       }
     }
 
-    // 2. Batch Telegram message deletions
-    final Map<int, List<int>> channelMessageMap = {};
-    void addToDeleteMap(int channelId, int messageId) {
-      channelMessageMap.putIfAbsent(channelId, () => []).add(messageId);
-    }
+    final allFilesToDelete = allFilesMap.values.toList();
+    final allFoldersToDelete = allFoldersMap.values.toList();
+    final folderIds = allFoldersToDelete.map((f) => f.id).toSet();
 
-    for (final file in allFilesToDelete) {
-      final chunks = await (db.select(db.chunks)..where((c) => c.fileId.equals(file.id))).get();
-      for (final chunk in chunks) {
-        if (chunk.channelId != null && chunk.messageId != null) {
-          addToDeleteMap(chunk.channelId!, chunk.messageId!);
-        }
-      }
-
-      if (file.manifestMessageId != null && chunks.isNotEmpty) {
-        final channelId = chunks.first.channelId;
-        if (channelId != null) {
-          addToDeleteMap(channelId, file.manifestMessageId!);
-        }
-      }
-
-      if (file.thumbnailMessageId != null && file.thumbnailChannelId != null) {
-        addToDeleteMap(file.thumbnailChannelId!, file.thumbnailMessageId!);
-      }
-    }
-
-    var deletedCount = 0;
-    final telegram = ref.read(telegramManagerProvider.notifier).getClient('primary');
-    if (telegram.authState == TelegramAuthState.ready) {
-      for (final entry in channelMessageMap.entries) {
-        final channelId = entry.key;
-        final messageIds = entry.value.toSet().toList();
-
-        for (var i = 0; i < messageIds.length; i += 100) {
-          final batch = messageIds.sublist(i, i + 100 > messageIds.length ? messageIds.length : i + 100);
-          try {
-            await telegram.sendRequest({
-              '@type': 'deleteMessages',
-              'chat_id': channelId,
-              'message_ids': batch,
-              'revoke': true,
-            });
-            deletedCount += batch.length;
-          } catch (e) {
-            AppLogger.error('Failed to delete ${batch.length} Telegram messages from channel $channelId', e);
-          }
-        }
-      }
-    }
+    // 2. Delete all backing Telegram messages (chunks, manifests, thumbnails, AND folder manifests)
+    final deletedCount = await _deleteTelegramMessagesForFilesAndFolders(
+      allFilesToDelete,
+      allFoldersToDelete,
+    );
 
     final allFileIds = allFilesToDelete.map((f) => f.id).toList();
     await db.transaction(() async {
@@ -154,6 +124,11 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       }
 
       if (folderIds.isNotEmpty) {
+        final manifestIds = <String>[
+          ...folderIds,
+          ...folderIds.map((id) => 'folder_$id'),
+        ];
+        await (db.delete(db.manifestMessages)..where((m) => m.id.isIn(manifestIds))).go();
         await (db.delete(db.shareLinks)..where((sl) => sl.folderId.isIn(folderIds.toList()))).go();
         await (db.delete(db.folders)..where((f) => f.id.isIn(folderIds.toList()))).go();
       }
@@ -175,7 +150,11 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
       fileIds: allFileIds,
       folderIds: folderIds.toList(),
     );
-    ref.invalidate(trashedItemsProvider);
+    unawaited(ref.read(shareServiceProvider).handleSourceItemsDeleted(
+      fileIds: allFileIds,
+      folderIds: folderIds.toList(),
+    ));
+    _invalidateAllViews();
     if (mounted) {
       setState(() {
         _selectedFolderIds.clear();
@@ -238,23 +217,55 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     if (confirm != true) return;
 
     final db = ref.read(databaseProvider);
-    final filesInFolder = await (db.select(db.files)..where((f) => f.folderId.equals(folder.id))).get();
-    final fileIds = filesInFolder.map((f) => f.id).toList();
+    final tree = await _collectFolderTreeRecursive(db, folder.id);
+    final allFolders = [folder, ...tree.folders];
+    final allFolderIds = allFolders.map((f) => f.id).toSet().toList();
+    final allFiles = tree.files;
+    final allFileIds = allFiles.map((f) => f.id).toList();
 
-    for (final f in filesInFolder) {
-      await _deleteTelegramMessagesForFile(f);
-    }
+    await _deleteTelegramMessagesForFilesAndFolders(allFiles, allFolders);
 
     await db.transaction(() async {
-      if (fileIds.isNotEmpty) {
-        await (db.delete(db.chunks)..where((c) => c.fileId.isIn(fileIds))).go();
-        await (db.delete(db.thumbnails)..where((t) => t.fileId.isIn(fileIds))).go();
-        await (db.delete(db.files)..where((f) => f.id.isIn(fileIds))).go();
+      if (allFileIds.isNotEmpty) {
+        await (db.delete(db.chunks)..where((c) => c.fileId.isIn(allFileIds))).go();
+        await (db.delete(db.thumbnails)..where((t) => t.fileId.isIn(allFileIds))).go();
+        await (db.delete(db.fileTags)..where((ft) => ft.fileId.isIn(allFileIds))).go();
+        await (db.delete(db.photoFaces)..where((pf) => pf.fileId.isIn(allFileIds))).go();
+        await (db.delete(db.filePlaces)..where((fp) => fp.fileId.isIn(allFileIds))).go();
+        await (db.delete(db.shareLinks)..where((sl) => sl.fileId.isIn(allFileIds))).go();
+        await (db.delete(db.files)..where((f) => f.id.isIn(allFileIds))).go();
       }
-      await (db.delete(db.folders)..where((f) => f.id.equals(folder.id))).go();
+      if (allFolderIds.isNotEmpty) {
+        final manifestIds = <String>[
+          ...allFolderIds,
+          ...allFolderIds.map((id) => 'folder_$id'),
+        ];
+        await (db.delete(db.manifestMessages)..where((m) => m.id.isIn(manifestIds))).go();
+      }
+      await (db.delete(db.shareLinks)..where((sl) => sl.folderId.isIn(allFolderIds))).go();
+      await (db.delete(db.folders)..where((f) => f.id.isIn(allFolderIds))).go();
     });
 
-    ref.invalidate(trashedItemsProvider);
+    for (final file in allFiles) {
+      if (file.thumbnailPath != null) {
+        try {
+          final thumbFile = File(file.thumbnailPath!);
+          if (await thumbFile.exists()) {
+            await thumbFile.delete();
+          }
+        } catch (_) {}
+      }
+    }
+
+    await ref.read(configSyncServiceProvider).recordPermanentDeletion(
+      fileIds: allFileIds,
+      folderIds: allFolderIds,
+    );
+    unawaited(ref.read(shareServiceProvider).handleSourceItemsDeleted(
+      fileIds: allFileIds,
+      folderIds: allFolderIds,
+    ));
+    _invalidateAllViews();
   }
 
   Future<void> _permanentlyDeleteFile(BuildContext context, FileData file) async {
@@ -281,40 +292,227 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
 
     if (confirm != true) return;
 
-    await _deleteTelegramMessagesForFile(file);
+    await _deleteTelegramMessagesForFilesAndFolders([file], []);
 
     final db = ref.read(databaseProvider);
     await db.transaction(() async {
       await (db.delete(db.chunks)..where((c) => c.fileId.equals(file.id))).go();
       await (db.delete(db.thumbnails)..where((t) => t.fileId.equals(file.id))).go();
+      await (db.delete(db.fileTags)..where((ft) => ft.fileId.equals(file.id))).go();
+      await (db.delete(db.photoFaces)..where((pf) => pf.fileId.equals(file.id))).go();
+      await (db.delete(db.filePlaces)..where((fp) => fp.fileId.equals(file.id))).go();
+      await (db.delete(db.shareLinks)..where((sl) => sl.fileId.equals(file.id))).go();
       await (db.delete(db.files)..where((f) => f.id.equals(file.id))).go();
     });
 
-    ref.invalidate(trashedItemsProvider);
-  }
-
-  Future<void> _deleteTelegramMessagesForFile(FileData file) async {
-    final db = ref.read(databaseProvider);
-    final chunks = await (db.select(db.chunks)..where((c) => c.fileId.equals(file.id))).get();
-    final telegram = ref.read(telegramManagerProvider.notifier).getClient('primary');
-    if (telegram.authState != TelegramAuthState.ready) return;
-
-    final Map<int, List<int>> channelMap = {};
-    for (final c in chunks) {
-      if (c.channelId != null && c.messageId != null) {
-        channelMap.putIfAbsent(c.channelId!, () => []).add(c.messageId!);
-      }
-    }
-    for (final entry in channelMap.entries) {
+    if (file.thumbnailPath != null) {
       try {
-        await telegram.sendRequest({
-          '@type': 'deleteMessages',
-          'chat_id': entry.key,
-          'message_ids': entry.value,
-          'revoke': true,
-        });
+        final thumbFile = File(file.thumbnailPath!);
+        if (await thumbFile.exists()) {
+          await thumbFile.delete();
+        }
       } catch (_) {}
     }
+
+    await ref.read(configSyncServiceProvider).recordPermanentDeletion(
+      fileIds: [file.id],
+      folderIds: const [],
+    );
+    unawaited(ref.read(shareServiceProvider).handleSourceItemsDeleted(
+      fileIds: [file.id],
+    ));
+    _invalidateAllViews();
+  }
+
+  void _invalidateAllViews() {
+    ref.invalidate(trashedItemsProvider);
+    ref.invalidate(folderContentsProvider);
+    ref.invalidate(exploreDataProvider);
+    ref.invalidate(allMediaFilesProvider);
+    ref.invalidate(allMediaFoldersProvider);
+  }
+
+  Future<({List<FolderData> folders, List<FileData> files})> _collectFolderTreeRecursive(
+    AeroDriveDatabase db,
+    String rootFolderId,
+  ) async {
+    final List<FolderData> collectedFolders = [];
+    final List<FileData> collectedFiles = [];
+    final List<String> queue = [rootFolderId];
+    final Set<String> visited = {rootFolderId};
+
+    while (queue.isNotEmpty) {
+      final batchIds = queue.toList();
+      queue.clear();
+
+      final files = await (db.select(db.files)..where((f) => f.folderId.isIn(batchIds))).get();
+      collectedFiles.addAll(files);
+
+      final childFolders = await (db.select(db.folders)..where((f) => f.parentId.isIn(batchIds))).get();
+      for (final sub in childFolders) {
+        if (visited.add(sub.id)) {
+          collectedFolders.add(sub);
+          queue.add(sub.id);
+        }
+      }
+    }
+
+    return (folders: collectedFolders, files: collectedFiles);
+  }
+
+  Future<int> _deleteTelegramMessagesForFilesAndFolders(
+    List<FileData> files,
+    List<FolderData> folders,
+  ) async {
+    final db = ref.read(databaseProvider);
+    final Map<int, Set<int>> channelMessageMap = {};
+
+    void addMsg(int? channelId, int? messageId) {
+      if (channelId != null && messageId != null && messageId > 0) {
+        channelMessageMap.putIfAbsent(channelId, () => {}).add(messageId);
+      }
+    }
+
+    if (folders.isNotEmpty) {
+      final manifestIds = <String>[
+        ...folders.map((f) => f.id),
+        ...folders.map((f) => 'folder_${f.id}'),
+      ];
+      final manifests = await (db.select(db.manifestMessages)..where((m) => m.id.isIn(manifestIds))).get();
+      for (final m in manifests) {
+        addMsg(m.channelId, m.telegramMessageId);
+      }
+    }
+
+    for (final file in files) {
+      final chunks = await (db.select(db.chunks)..where((c) => c.fileId.equals(file.id))).get();
+      for (final c in chunks) {
+        addMsg(c.channelId, c.messageId);
+      }
+      if (file.manifestMessageId != null && chunks.isNotEmpty) {
+        addMsg(chunks.first.channelId, file.manifestMessageId);
+      }
+      addMsg(file.thumbnailChannelId, file.thumbnailMessageId);
+    }
+
+    final manager = ref.read(telegramManagerProvider.notifier);
+    final settingsRepo = ref.read(settingsRepositoryProvider);
+    final settingsStr = await settingsRepo.getSetting('storage_channels_list');
+    final Map<int, String> channelAccountMap = {};
+    if (settingsStr != null && settingsStr.isNotEmpty) {
+      try {
+        final List<dynamic> list = jsonDecode(settingsStr);
+        for (final ch in list) {
+          final id = ch['id'] is String ? int.tryParse(ch['id']) : ch['id'] as int?;
+          final acc = ch['accountId']?.toString();
+          if (id != null && acc != null && acc.isNotEmpty) {
+            channelAccountMap[id] = acc;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Fallback: scan storage channels for folder manifests & thumbnail messages
+    // whose DB messageId was missing or was a temporary client ID.
+    final deletedFolderIdSet = folders.map((f) => f.id).toSet();
+    final deletedFileIdSet = files.map((f) => f.id).toSet();
+    final masterKeyBytes = ref.read(masterKeyProvider);
+
+    if (masterKeyBytes != null && (deletedFolderIdSet.isNotEmpty || deletedFileIdSet.isNotEmpty)) {
+      final masterKey = SecretKey(masterKeyBytes);
+      final cipher = AesGcm.with256bits();
+      for (final entry in channelAccountMap.entries) {
+        final channelId = entry.key;
+        var client = manager.getClient(entry.value);
+        if (client.authState != TelegramAuthState.ready) {
+          final ready = manager.readyClients;
+          if (ready.isEmpty) continue;
+          client = ready.first;
+        }
+
+        try {
+          await client.openChat(channelId);
+          final history = await client.sendRequest({
+            '@type': 'getChatHistory',
+            'chat_id': channelId,
+            'from_message_id': 0,
+            'offset': 0,
+            'limit': 200,
+            'only_local': false,
+          });
+          final msgs = history['messages'] as List<dynamic>?;
+          if (msgs == null) continue;
+
+          for (final m in msgs) {
+            if (m == null) continue;
+            final msgId = m['id'] as int?;
+            final captionText = m['content']?['caption']?['text'] as String?;
+            if (msgId == null || captionText == null || captionText.isEmpty) continue;
+
+            // Check standard ManifestEncoder captions (folder or file)
+            try {
+              final decoded = await ManifestEncoder.decodeManifest(captionText, masterKey);
+              if (decoded != null) {
+                if (decoded['t'] == 'folder' && deletedFolderIdSet.contains(decoded['id'])) {
+                  addMsg(channelId, msgId);
+                  continue;
+                }
+                if (deletedFileIdSet.contains(decoded['id'])) {
+                  addMsg(channelId, msgId);
+                  continue;
+                }
+              }
+            } catch (_) {}
+
+            // Check thumbnail captions: base64(nonce + ciphertext + mac) -> {"t":"thumb","fid":"..."}
+            try {
+              final raw = base64Decode(captionText.trim());
+              if (raw.length > 28) {
+                final secretBox = SecretBox.fromConcatenation(raw, nonceLength: 12, macLength: 16);
+                final plain = await cipher.decrypt(secretBox, secretKey: masterKey);
+                final json = jsonDecode(utf8.decode(plain));
+                if (json is Map && json['t'] == 'thumb' && deletedFileIdSet.contains(json['fid'])) {
+                  addMsg(channelId, msgId);
+                }
+              }
+            } catch (_) {}
+          }
+        } catch (e) {
+          AppLogger.warning('TrashScreen: Fallback channel scan failed for $channelId: $e');
+        }
+      }
+    }
+
+    if (channelMessageMap.isEmpty) return 0;
+
+    var deletedCount = 0;
+    for (final entry in channelMessageMap.entries) {
+      final channelId = entry.key;
+      final messageIds = entry.value.toList();
+      final accountId = channelAccountMap[channelId] ?? 'primary';
+      var client = manager.getClient(accountId);
+      if (client.authState != TelegramAuthState.ready) {
+        final ready = manager.readyClients;
+        if (ready.isEmpty) continue;
+        client = ready.first;
+      }
+
+      for (var i = 0; i < messageIds.length; i += 100) {
+        final batch = messageIds.sublist(i, i + 100 > messageIds.length ? messageIds.length : i + 100);
+        try {
+          await client.sendRequest({
+            '@type': 'deleteMessages',
+            'chat_id': channelId,
+            'message_ids': batch,
+            'revoke': true,
+          });
+          deletedCount += batch.length;
+        } catch (e) {
+          AppLogger.warning('TrashScreen: Failed to delete ${batch.length} messages in channel $channelId: $e');
+        }
+      }
+    }
+    return deletedCount;
   }
 
   @override

@@ -21,6 +21,7 @@ import '../data/repositories/settings_repository.dart';
 import '../features/media/media_screen.dart';
 import '../features/ml/ml_service.dart';
 import '../features/places/places_service.dart';
+import '../features/sharing/share_service.dart';
 import '../features/telegram/telegram_manager.dart';
 import '../features/telegram/telegram_service.dart';
 import 'channel_load_balancer.dart';
@@ -1682,6 +1683,9 @@ class UploadQueueService {
         fileName,
       );
 
+      // Auto-sync new file to any active shared folder containing it
+      unawaited(_ref.read(shareServiceProvider).syncNewFileToActiveFolderShares(fileId));
+
       // ─────────────────────────────────────────────────────────────
       // Section 2: Upload encrypted thumbnail to Telegram
       // ─────────────────────────────────────────────────────────────
@@ -1697,19 +1701,18 @@ class UploadQueueService {
       }
     }
 
-    // Clean up temp ZIP files after successful upload
+    // Clean up temp ZIP or Android aerodrive_picker cached files after successful upload
     try {
       final origFileId = item.fileId;
       if (origFileId != null) {
         final origPath = origFileId.split('|').first;
-        if (origPath.endsWith('.zip')) {
-          final tempDir = await getTemporaryDirectory();
-          if (origPath.startsWith(tempDir.path)) {
-            final tempFile = File(origPath);
-            if (await tempFile.exists()) {
-              await tempFile.delete();
-              AppLogger.info('Cleaned up temp ZIP: $origPath');
-            }
+        final isPickerTemp = origPath.contains('aerodrive_picker');
+        final tempDir = await getTemporaryDirectory();
+        if (isPickerTemp || (origPath.endsWith('.zip') && origPath.startsWith(tempDir.path))) {
+          final tempFile = File(origPath);
+          if (await tempFile.exists()) {
+            await tempFile.delete();
+            AppLogger.info('Cleaned up temp upload source: $origPath');
           }
         }
       }
@@ -1821,10 +1824,11 @@ class UploadQueueService {
       }
 
       try {
-        final thumbMessage = await readyClients.first.uploadDocument(chatId, thumbFile.path, caption: thumbCaptionBase64);
-        if (thumbMessage.containsKey('id')) {
-          final int thumbMessageId = thumbMessage['id'];
-          final int thumbChannelId = thumbMessage['chat_id'];
+        final uploader = readyClients.first;
+        final thumbMessage = await uploader.uploadDocument(chatId, thumbFile.path, caption: thumbCaptionBase64);
+        final thumbMessageId = await uploader.waitForPermanentMessageId(thumbMessage);
+        if (thumbMessageId != null) {
+          final int thumbChannelId = thumbMessage['chat_id'] as int? ?? chatId;
           await (_db.update(_db.files)..where((f) => f.id.equals(fileId))).write(
             FilesCompanion(
               thumbnailMessageId: drift.Value(thumbMessageId),

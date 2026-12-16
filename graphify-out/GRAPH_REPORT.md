@@ -1,16 +1,16 @@
-# Graph Report - AeroDrive  (2026-11-29)
+# Graph Report - AeroDrive  (2026-12-16)
 
 ## Corpus Check
-- 247 files · ~400,526 words
+- 247 files · ~404,523 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4648 nodes · 7535 edges · 309 communities (233 shown, 76 thin omitted)
+- 4663 nodes · 7581 edges · 302 communities (230 shown, 72 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 43 edges (avg confidence: 0.77)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `29389985`
+- Built from commit: `93e5f56f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -220,7 +220,7 @@
 - [1.8.59] - 2025-12-29
 - _runSync
 - [1.8.61.1] - 2026-03-01
-- [1.8.62] - 2026-03-06
+- Share Links
 - [1.8.63] - 2026-04-04
 - [1.8.64.1] - 2026-06-02
 - [1.8.9] - 2022-12-09
@@ -272,23 +272,17 @@
 - WebDavServer
 - [1.8.12] - 2023-03-18
 - themeProvider
-- [1.8.58] - 2025-12-07
+- WebDavServer
 - telegramManagerProvider
 - appearance_settings_screen.dart
-- transfers_screen.dart
 - network_settings_dialogs.dart
-- TelegramService
 - aerodrive_logo.dart
-- _buildExploreTab
 - transfer_progress_bar.dart
 - breadcrumb_bar.dart
-- WebDavSettingsDialog
 - [1.8.1] - 2022-04-10
 - create_or_upload_sheet.dart
-- Share Links
-- [1.8.60] - 2026-01-10
-- WebDavServer
-- _ThumbnailOrCoverState
+- TelegramService
+- DateTime
 - chunk_repository.dart
 - load_balancing_screen.dart
 - thumbnail_cache_service.dart
@@ -296,13 +290,12 @@
 - offline_pin_service.dart
 - folder_repository.dart
 - settings_repository.dart
-- file_repository.dart
 
 ## God Nodes (most connected - your core abstractions)
-1. `databaseProvider` - 89 edges
-2. `settingsRepositoryProvider` - 80 edges
+1. `databaseProvider` - 90 edges
+2. `settingsRepositoryProvider` - 82 edges
 3. `Telegram` - 46 edges
-4. `telegramManagerProvider` - 39 edges
+4. `telegramManagerProvider` - 38 edges
 5. `_DriveScreenState` - 37 edges
 6. `AsyncResult` - 36 edges
 7. `dbRebuildVersionProvider` - 29 edges
@@ -332,7 +325,7 @@
 - **Flutter Web Application Entry** — app_web_index, flutter_framework, flutter_web_bootstrap, aerodrive_project [EXTRACTED 1.00]
 - **TDLib Native Package Distribution** — tdlib_dl_extracted_changelog, tdlib_native_package, tdlib_library, fornever_project [EXTRACTED 1.00]
 
-## Communities (309 total, 76 thin omitted)
+## Communities (302 total, 72 thin omitted)
 
 ### Community 0 - "Database & Schema"
 Cohesion: 0.02
@@ -340,19 +333,19 @@ Nodes (94): accountId, adminArea, boxHeight, boxLeft, boxTop, boxWidth, burnAfte
 
 ### Community 1 - "Telegram Client Service"
 Cohesion: 0.02
-Nodes (91): accountId, _activeAccountClientIds, activeInstances, addAdminToChat, addProxy, _apiHash, _apiId, authState (+83 more)
+Nodes (92): accountId, _activeAccountClientIds, activeInstances, addAdminToChat, addProxy, _apiHash, _apiId, authState (+84 more)
 
 ### Community 2 - "Media UI Screens"
 Cohesion: 0.03
-Nodes (65): _AlbumItemData, allFiles, allMedia, allTags, build, _buildActiveFiltersHeader, _buildAlbumCard, _buildBody (+57 more)
+Nodes (66): _AlbumItemData, allFiles, allMedia, allTags, _buildActiveFiltersHeader, _buildAlbumCard, _buildBody, _buildEmptyState (+58 more)
 
 ### Community 3 - "Windows Build Config"
 Cohesion: 0.06
 Nodes (53): RegisterPlugins(), DartProject, HWND, LPARAM, LRESULT, UINT, WPARAM, FlutterWindow (+45 more)
 
 ### Community 4 - "Sharing Service"
-Cohesion: 0.04
-Nodes (50): _addTempJoinedChannel, _archiveAndMute, _buildFlatImportList, channelId, cleanupInterruptedTempChannels, _copyAndReEncryptFile, _copyAndReEncryptFileResumable, createdAt (+42 more)
+Cohesion: 0.03
+Nodes (59): _addTempJoinedChannel, _archiveAndMute, _buildFlatImportList, channelId, cleanupInterruptedTempChannels, _copyAndReEncryptFile, _copyAndReEncryptFileResumable, createdAt (+51 more)
 
 ### Community 5 - "Theme & Colors"
 Cohesion: 0.03
@@ -360,11 +353,11 @@ Nodes (67): AppColors, background, borderSubtle, canvas, cardShadow, categoryAud
 
 ### Community 6 - "Upload Pipeline"
 Cohesion: 0.03
-Nodes (58): _abortedFileIds, _accountCooldownUntil, _activeUploadDirs, ActiveUploadInfo, _allChunksSentAt, _calculateFileHash, chatId, chunkIndex (+50 more)
+Nodes (59): _abortedFileIds, _accountCooldownUntil, _activeUploadDirs, ActiveUploadInfo, _allChunksSentAt, _calculateFileHash, chatId, chunkIndex (+51 more)
 
 ### Community 7 - "WebDAV Server"
 Cohesion: 0.03
-Nodes (70): _activeLocks, _activePort, _authMiddleware, _cacheDirPath, cleanWebDavPath, _copy, creds, _delete (+62 more)
+Nodes (71): _activeLocks, _activePort, _authMiddleware, _cacheDirPath, cleanWebDavPath, _copy, creds, _delete (+63 more)
 
 ### Community 8 - "Package Dependencies"
 Cohesion: 0.15
@@ -384,7 +377,7 @@ Nodes (17): _archive, ArchiveViewer, _ArchiveViewerState, build, createState, _e
 
 ### Community 12 - "Audio UI Screen"
 Cohesion: 0.08
-Nodes (30): audioFiles, _AudioItem, audiosProvider, AudiosScreen, build, db, file, _formatFileSize (+22 more)
+Nodes (33): build, db, documentFiles, _DocumentItem, documentsProvider, DocumentsScreen, file, _formatFileSize (+25 more)
 
 ### Community 13 - "Android Notifications"
 Cohesion: 0.07
@@ -392,27 +385,27 @@ Nodes (27): AndroidFlutterLocalNotificationsPlugin, actionStream, _actionStreamC
 
 ### Community 14 - "Drive UI Providers"
 Cohesion: 0.05
-Nodes (41): anyFile, audioCount, breadcrumbs, calculateFolderSize, categoryPriority, contents, copyWith, criteria (+33 more)
+Nodes (42): anyFile, audioCount, breadcrumbs, calculateFolderSize, categoryPriority, contents, copyWith, criteria (+34 more)
 
 ### Community 15 - "app_router.dart"
 Cohesion: 0.05
-Nodes (40): AppDestination, icon, label, notifier, path, _ref, routerNotifierProvider, selectedIcon (+32 more)
+Nodes (39): AppDestination, icon, label, notifier, path, _ref, routerNotifierProvider, selectedIcon (+31 more)
 
 ### Community 16 - "download_queue_service.dart"
 Cohesion: 0.05
-Nodes (38): ActiveDownloadInfo, _activeDownloads, chunkIndex, _chunkTimeout, _completionController, _db, dispose, DownloadCompletionEvent (+30 more)
+Nodes (40): ActiveDownloadInfo, _activeDownloads, chunkIndex, _chunkTimeout, _completionController, _db, dispose, DownloadCompletionEvent (+32 more)
 
 ### Community 17 - "constants.dart"
 Cohesion: 0.06
 Nodes (33): animFast, animNormal, animSlow, AppConstants, appName, appVersion, argon2Iterations, argon2Memory (+25 more)
 
 ### Community 18 - "auto_backup_settings_dialogs.dart"
-Cohesion: 0.07
-Nodes (31): AddBackupProfileDialog, _AddBackupProfileDialogState, _backupMode, build, _checkBatteryOptimizations, createState, _deleteBehavior, _destinationFolderId (+23 more)
+Cohesion: 0.06
+Nodes (34): autoBackupWatcherProvider, AddBackupProfileDialog, _AddBackupProfileDialogState, _backupMode, build, _checkBatteryOptimizations, createState, _deleteBehavior (+26 more)
 
 ### Community 19 - "preview_router.dart"
-Cohesion: 0.07
-Nodes (54): infrastructureProvisioningServiceProvider, settingsRepositoryProvider, masterKeyProvider, recoveryServiceProvider, _resolveClientForChannel, StreamingServer, _applyRestoredConfig, _runConfigAndSetupCheck (+46 more)
+Cohesion: 0.11
+Nodes (17): _activeChannelId, build, _confirmAndAddChannel, createState, _currentStrategy, _formatStrategy, initState, _isLoading (+9 more)
 
 ### Community 20 - "media_gallery_screen.dart"
 Cohesion: 0.09
@@ -440,11 +433,11 @@ Nodes (21): _authMiddleware, container, _corsMiddleware, _fileToJson, _folderToJ
 
 ### Community 26 - "auth_screen.dart"
 Cohesion: 0.05
-Nodes (41): _apiHashController, _apiIdController, build, _buildApiCredentialsEntry, _buildAuthSection, _buildCard, _buildCodeEntry, _buildCurrentView (+33 more)
+Nodes (41): _apiHashController, _apiIdController, AuthScreen, _buildApiCredentialsEntry, _buildAuthSection, _buildCard, _buildCodeEntry, _buildCurrentView (+33 more)
 
 ### Community 27 - "backup_dialogs.dart"
 Cohesion: 0.07
-Nodes (30): _backupData, BackupExportDialog, _BackupExportDialogState, BackupImportDialog, _BackupImportDialogState, BackupScheduleDialog, _BackupScheduleDialogState, createState (+22 more)
+Nodes (31): _backupData, BackupExportDialog, _BackupExportDialogState, BackupImportDialog, _BackupImportDialogState, BackupScheduleDialog, _BackupScheduleDialogState, createState (+23 more)
 
 ### Community 28 - "accounts_screen.dart"
 Cohesion: 0.06
@@ -452,7 +445,7 @@ Nodes (35): ActivityService, activityVersionProvider, colorHex, db, description,
 
 ### Community 29 - "currentFolderIdProvider"
 Cohesion: 0.15
-Nodes (14): build, createState, db, file, _GalleryItem, GalleryScreenContent, initState, _isLoading (+6 more)
+Nodes (13): build, _copyLink, createState, _error, initState, _isLoading, _loadShares, _revokeShare (+5 more)
 
 ### Community 30 - "proxy_settings_screen.dart"
 Cohesion: 0.14
@@ -460,15 +453,15 @@ Nodes (14): build, createState, initState, _isEnabled, _isLoading, _loadSettings
 
 ### Community 31 - "drive_screen.dart"
 Cohesion: 0.05
-Nodes (42): _buildDropZoneOverlay, _buildLayoutSelector, _buildMobileNavPill, _buildSortCategoryItem, _buildSortCriteriaItem, _buildSortOrderItem, _checkSecurityAndChannel, _copyFile (+34 more)
+Nodes (39): _buildDropZoneOverlay, _buildMobileNavPill, _buildSortCategoryItem, _buildSortCriteriaItem, _buildSortOrderItem, _checkSecurityAndChannel, _copyFile, _copyFolder (+31 more)
 
 ### Community 32 - "file_grid_item.dart"
-Cohesion: 0.04
-Nodes (55): _buildFilePlaceholder, _buildOptionsMenu, _buildTypeBadgeIcon, createState, didUpdateWidget, file, _FileThumbnail, _FileThumbnailState (+47 more)
+Cohesion: 0.07
+Nodes (27): _buildInfoRow, _buildOptionsMenu, _copyFolderRecursive, createState, folder, FolderGridItem, _formatFolderBadgeSize, _formatFolderSize (+19 more)
 
 ### Community 33 - "ml_service.dart"
 Cohesion: 0.07
-Nodes (28): _cropFaceIsolate, cropped, CropTaskArgs, decodedImage, enhanced, h, height, imageBytes (+20 more)
+Nodes (29): _cropFaceIsolate, cropped, CropTaskArgs, decodedImage, enhanced, h, height, imageBytes (+21 more)
 
 ### Community 34 - "settings_screen.dart"
 Cohesion: 0.06
@@ -487,28 +480,28 @@ Cohesion: 0.06
 Nodes (31): _buildActionButton, controller, createState, deactivate, didUpdateWidget, _duration, _error, file (+23 more)
 
 ### Community 38 - "multi_account_screen.dart"
-Cohesion: 0.08
-Nodes (25): _buildCard, _buildCodeInput, _buildConnectedView, _buildErrorView, _buildLoadingView, _buildPhoneInput, _buildViewForState, client (+17 more)
+Cohesion: 0.07
+Nodes (28): build, _buildCard, _buildCodeInput, _buildConnectedView, _buildErrorView, _buildLoadingView, _buildPasswordInput, _buildPhoneInput (+20 more)
 
 ### Community 39 - "my_application.cc"
 Cohesion: 0.09
 Nodes (22): fl_register_plugins(), main(), first_frame_cb(), my_application_activate(), my_application_class_init(), my_application_dispose(), my_application_init(), my_application_local_command_line() (+14 more)
 
 ### Community 40 - "integrity_verification_service.dart"
-Cohesion: 0.06
-Nodes (32): key, null, telegramService, userId, add, chunksChecked, chunksPassed, close (+24 more)
+Cohesion: 0.08
+Nodes (25): add, chunksChecked, chunksPassed, close, dekWrappingResult, details, _engine, fileId (+17 more)
 
 ### Community 41 - "security_settings_dialogs.dart"
 Cohesion: 0.09
-Nodes (23): build, child, createState, _decryptedBytes, _dismissPreview, dispose, file, _formatBytes (+15 more)
+Nodes (26): _buildFilePlaceholder, _buildOptionsMenu, _buildTypeBadgeIcon, createState, didUpdateWidget, file, _FileThumbnail, _FileThumbnailState (+18 more)
 
 ### Community 42 - "faces_screen.dart"
-Cohesion: 0.07
-Nodes (31): build, _buildClusterPhotosGrid, _buildClustersList, cacheDir, clusterExistingFaces, clusters, createState, cropFile (+23 more)
+Cohesion: 0.08
+Nodes (25): _buildClusterPhotosGrid, _buildClustersList, cacheDir, clusterExistingFaces, clusters, createState, cropFile, cropFiles (+17 more)
 
 ### Community 43 - "places_screen.dart"
-Cohesion: 0.06
-Nodes (33): build, _buildPlaceFilesGrid, _buildPlacesList, _buildPlacesMap, country, counts, createState, db (+25 more)
+Cohesion: 0.07
+Nodes (32): build, _buildPlaceFilesGrid, _buildPlacesList, _buildPlacesMap, country, counts, createState, db (+24 more)
 
 ### Community 44 - "search_screen.dart"
 Cohesion: 0.08
@@ -524,43 +517,43 @@ Nodes (10): FrameType, Any, Calls `close` tdlib method and waits until authoriza
 
 ### Community 47 - "dart:io"
 Cohesion: 0.04
-Nodes (49): AudioLoopMode, build, _buildDesktopLayout, _buildMainControls, _buildMobileLayout, _buildProgressBar, _buildSecondaryControls, _buildTopAppBar (+41 more)
+Nodes (50): AudioLoopMode, AudioPlayerScreen, build, _buildDesktopLayout, _buildMainControls, _buildMobileLayout, _buildProgressBar, _buildSecondaryControls (+42 more)
 
 ### Community 48 - "splash_screen.dart"
-Cohesion: 0.10
-Nodes (19): clearKey, _instance, isUnlocked, _key, MasterKeyProvider, setKey, db, DuplicateCleanerService (+11 more)
+Cohesion: 0.18
+Nodes (10): db, DuplicateCleanerService, DuplicateGroup, files, getDuplicateGroups, getLargeFiles, getScreenshots, hashOrKey (+2 more)
 
 ### Community 49 - "fullscreen_video_screen.dart"
 Cohesion: 0.07
-Nodes (28): build, _changeSpeed, controller, createState, deactivate, _duration, _error, file (+20 more)
+Nodes (28): build, _changeSpeed, controller, createState, deactivate, dispose, _duration, _error (+20 more)
 
 ### Community 50 - "theme_provider.dart"
-Cohesion: 0.09
-Nodes (21): allAccounts, channelDiscoveryServiceProvider, configChannelId, discoveryResult, discoveryService, ensureInfrastructureProvider, InfrastructureStatus, infrastructureStatusProvider (+13 more)
+Cohesion: 0.10
+Nodes (19): allAccounts, configChannelId, discoveryResult, discoveryService, ensureInfrastructureProvider, InfrastructureStatus, infrastructureStatusProvider, keySalt (+11 more)
 
 ### Community 51 - "press_and_hold_preview.dart"
 Cohesion: 0.10
 Nodes (19): driveActivityEventsProvider, _buildActionButton, _buildActivityContent, _buildActivityFileCard, _buildDetailsContent, _buildMetaRow, _buildTimelineItem, createState (+11 more)
 
 ### Community 52 - "transfer_settings_dialogs.dart"
-Cohesion: 0.09
-Nodes (22): ChannelDescriptionCodec, _cipher, decode, encode, readPurpose, _archiveAndMuteChannel, ChannelDiscoveryService, configChannelId (+14 more)
+Cohesion: 0.14
+Nodes (13): _archiveAndMuteChannel, ChannelDiscoveryService, configChannelId, discoverInfrastructure, DiscoveryResult, errorMessage, isComplete, _ref (+5 more)
 
 ### Community 53 - "auto_backup_watcher.dart"
 Cohesion: 0.10
 Nodes (20): AutoBackupWatcherService, dispose, _handleLocalDelete, _isRunning, _isWifiOrWifiNotRequired, _matchesFilter, _pollTimer, _queueFile (+12 more)
 
 ### Community 54 - "dropbox_backup_screen.dart"
-Cohesion: 0.10
-Nodes (35): isAppUnlockedProvider, build, _DesktopLayout, isSidebarCollapsedProvider, _ResponsiveScaffoldState, folderScannerProvider, realtimeSyncServiceProvider, build (+27 more)
+Cohesion: 0.08
+Nodes (46): channelDiscoveryServiceProvider, provisioningActiveProvider, isAppUnlockedProvider, build, _DesktopLayout, isSidebarCollapsedProvider, _ResponsiveScaffoldState, folderScannerProvider (+38 more)
 
 ### Community 55 - "telegramManagerProvider"
 Cohesion: 0.08
-Nodes (23): _adminChannels, build, _buildChannelDropdown, _buildChannelItem, _buildExistingSelectionView, _buildOverviewView, _buildProgressView, _buildRuleItem (+15 more)
+Nodes (25): _adminChannels, build, _buildChannelDropdown, _buildChannelItem, _buildExistingSelectionView, _buildOverviewView, _buildProgressView, _buildRuleItem (+17 more)
 
 ### Community 56 - "integration_settings_dialogs.dart"
-Cohesion: 0.11
-Nodes (21): ApiKeyManagementDialog, _ApiKeyManagementDialogState, build, createState, _currentKey, _generateKey, initState, InlineBotSetupDialog (+13 more)
+Cohesion: 0.08
+Nodes (35): OtpInput, _OtpInputState, _LoadingIndicator, _LoadingIndicatorState, _CodeTextViewer, _CodeTextViewerState, _PdfViewer, _PdfViewerState (+27 more)
 
 ### Community 57 - "marquee_text.dart"
 Cohesion: 0.11
@@ -571,52 +564,52 @@ Cohesion: 0.10
 Nodes (20): build, _cachedThumbs, createState, _currentIndex, dispose, files, initialIndex, initState (+12 more)
 
 ### Community 59 - "responsive_scaffold.dart"
-Cohesion: 0.10
-Nodes (20): _buildNavItem, child, createState, _currentIndex, _formatBytes, _isRootRoute, onDestinationSelected, _onPopInvoked (+12 more)
+Cohesion: 0.07
+Nodes (25): _buildNavItem, child, createState, _currentIndex, _formatBytes, _isRootRoute, onDestinationSelected, _onPopInvoked (+17 more)
 
 ### Community 60 - "infrastructure_provisioning_service.dart"
-Cohesion: 0.06
-Nodes (30): ChannelLoadBalancer, getStorageChannels, selectFileBaseIndex, selectStorageChannel, _activeProvisioningFuture, _archiveAndMuteChannel, configChannelId, configureExistingChannelsAsInfrastructure (+22 more)
+Cohesion: 0.08
+Nodes (24): _activeProvisioningFuture, _archiveAndMuteChannel, configChannelId, configureExistingChannelsAsInfrastructure, _createTelegramFolder, ensureAccountPromotionsAndFolder, ensureInfrastructure, errorMessage (+16 more)
 
 ### Community 61 - "testing_ended_screen.dart"
-Cohesion: 0.12
-Nodes (16): build, createState, dispose, _exitApp, icon, iconColor, _InfoRow, initState (+8 more)
+Cohesion: 0.11
+Nodes (19): DogEarFilePainter, StarfieldPainter, build, createState, dispose, _exitApp, _GridPainter, icon (+11 more)
 
 ### Community 62 - "package:flutter/material.dart"
-Cohesion: 0.15
-Nodes (13): build, _controller, createState, dispose, file, folder, initState, _isSubmitting (+5 more)
+Cohesion: 0.14
+Nodes (14): build, createState, dispose, _error, file, folder, _hasPassword, _isLoading (+6 more)
 
 ### Community 63 - "repository_providers.dart"
-Cohesion: 0.11
-Nodes (18): apiServiceProvider, chunkRepositoryProvider, downloadOrchestratorProvider, encryptionEngineProvider, service, uploadOrchestratorProvider, DownloadQueueService, UploadQueueService (+10 more)
+Cohesion: 0.10
+Nodes (19): apiServiceProvider, chunkRepositoryProvider, downloadOrchestratorProvider, encryptionEngineProvider, service, uploadOrchestratorProvider, DownloadQueueService, UploadOrchestrator (+11 more)
 
 ### Community 64 - "StatelessWidget"
-Cohesion: 0.11
-Nodes (24): _CleanerThumbnail, _loadThumbnail, _FileInfoBottomSheet, _loadPreview, _FaceGridItem, _GalleryItemState, thumbnailServiceProvider, build (+16 more)
+Cohesion: 0.13
+Nodes (18): hasNavigatedPastSplashProvider, appLockEnabledProvider, isVaultUnlockedProvider, build, createState, initState, paint, _progress (+10 more)
 
 ### Community 65 - "api_service.dart"
-Cohesion: 0.23
-Nodes (12): AppError, AuthError, cause, CryptoError, FileOperationError, floodWaitSeconds, message, NetworkError (+4 more)
+Cohesion: 0.13
+Nodes (14): _downloadAndOpen, file, fileId, _isPreviewable, openPreview, PreviewDownloadButton, PreviewRouter, _saveFile (+6 more)
 
 ### Community 66 - "debug_error_screen.dart"
 Cohesion: 0.11
-Nodes (18): build, _commentController, _copyToClipboard, createState, DebugErrorScreen, _DebugErrorScreenState, dispose, error (+10 more)
+Nodes (19): build, _commentController, _copyToClipboard, createState, DebugErrorScreen, _DebugErrorScreenState, dispose, error (+11 more)
 
 ### Community 67 - "smart_tags_screen.dart"
-Cohesion: 0.10
-Nodes (21): file, _MemoryCover, _buildFallbackGradient, _buildTagFilesView, _buildTagsGridView, createState, file, _isLoadingFiles (+13 more)
+Cohesion: 0.15
+Nodes (14): exploreDataProvider, build, _buildFallbackGradient, _buildTagFilesView, _buildTagsGridView, createState, file, _isLoadingFiles (+6 more)
 
 ### Community 68 - "decrypted_text_viewer.dart"
-Cohesion: 0.17
-Nodes (12): build, _copyLink, createState, _error, initState, _isLoading, SharedLinksScreen, _SharedLinksScreenState (+4 more)
+Cohesion: 0.07
+Nodes (27): _breadcrumbs, build, _buildBreadcrumbs, createState, _currentFolderId, excludeFolderId, _findNestedFolderIds, FolderPickerDialog (+19 more)
 
 ### Community 69 - "health_check_screen.dart"
-Cohesion: 0.18
-Nodes (11): AuthNotifier, AuthState, _ensureInfrastructure, forceUnauthenticated, _hasBeenAuthenticated, _init, _ref, _telegramAuthStateProvider (+3 more)
+Cohesion: 0.13
+Nodes (22): _TransferBadge, _CleanerThumbnail, _showBackgroundTasksBottomSheet, _FaceGridItem, _GalleryItemState, thumbnailServiceProvider, _ImageItem, _GalleryItemState (+14 more)
 
 ### Community 70 - "webdav_settings_dialog.dart"
 Cohesion: 0.06
-Nodes (33): _availableLetters, build, _buildCopyRow, _configService, createState, _creds, dispose, _error (+25 more)
+Nodes (35): _availableLetters, build, _buildCopyRow, _configService, createState, _creds, dispose, _error (+27 more)
 
 ### Community 71 - "transfer_progress_bar.dart"
 Cohesion: 0.20
@@ -632,19 +625,19 @@ Nodes (23): activeCategories, bytes, categories, categorizeFile, color, count, d
 
 ### Community 74 - "package:uuid/uuid.dart"
 Cohesion: 0.09
-Nodes (24): compileImagesToPdf, DocumentColorFilter, DocumentScannerService, processImagePage, _uuid, _activePageIndex, _applyFilter, build (+16 more)
+Nodes (22): compileImagesToPdf, DocumentColorFilter, DocumentScannerService, processImagePage, _uuid, _activePageIndex, _applyFilter, build (+14 more)
 
 ### Community 75 - "isSelectionModeProvider"
-Cohesion: 0.18
-Nodes (11): driveOperationsServiceProvider, _toggleFavorite, _toggleFavorite, _handleToggleStar, _toggleFavorite, _toggleFavorite, _toggleFavorite, _submit (+3 more)
+Cohesion: 0.15
+Nodes (13): _db, RecoveryScanner, _ref, runDisasterRecovery, telegram, _telegramService, ZeroDBRecoveryService, manifest_encoder.dart (+5 more)
 
 ### Community 76 - "shared_links_screen.dart"
 Cohesion: 0.06
-Nodes (30): build, _buildActions, _buildContent, _buildDetailRow, _buildTitle, _confirmCompleter, createState, _currentStep (+22 more)
+Nodes (32): build, _buildActions, _buildContent, _buildDetailRow, _buildTitle, _confirmCompleter, createState, _currentStep (+24 more)
 
 ### Community 77 - "transfers_screen.dart"
-Cohesion: 0.14
-Nodes (15): settingsUpdateProvider, _confirmUnpin, _showPinFolderDialog, ResetSettingsDialog, _DropdownTile, _executeImport, build, ConnectionTimeoutDialog (+7 more)
+Cohesion: 0.15
+Nodes (35): infrastructureProvisioningServiceProvider, folderRepositoryProvider, settingsRepositoryProvider, masterKeyProvider, recoveryServiceProvider, _resolveClientForChannel, StreamingServer, _applyRestoredConfig (+27 more)
 
 ### Community 78 - "BaseWorker"
 Cohesion: 0.13
@@ -655,8 +648,8 @@ Cohesion: 0.29
 Nodes (8): AeroDrive Project, app/analysis_options.yaml, app/scratch.txt, app/web/index.html, Code Injection Planning, Flutter Framework, Flutter Lints Configuration, Flutter Web Bootstrap
 
 ### Community 80 - "aerodrive_theme.dart"
-Cohesion: 0.08
-Nodes (24): AccountsScreen, _AccountsScreenState, _buildCard, _buildCodeInput, _buildConnectedView, _buildErrorView, _buildLoadingView, _buildPhoneInput (+16 more)
+Cohesion: 0.07
+Nodes (28): AccountsScreen, build, _buildCard, _buildCodeInput, _buildConnectedView, _buildErrorView, _buildLoadingView, _buildPasswordInput (+20 more)
 
 ### Community 81 - "upload_crash_debugger.dart"
 Cohesion: 0.06
@@ -664,19 +657,19 @@ Nodes (31): _autoFlushTimer, _closeSink, _currentFileName, detectCrashedUpload, 
 
 ### Community 82 - "encryption_engine.dart"
 Cohesion: 0.09
-Nodes (23): aerodrive_theme.dart, app_colors.dart, accentColorValue, AeroThemeState, copyWith, fontScale, hashCode, highContrast (+15 more)
+Nodes (23): build, child, createState, _decryptedBytes, _dismissPreview, dispose, file, _formatBytes (+15 more)
 
 ### Community 83 - "streaming_server.dart"
 Cohesion: 0.10
 Nodes (22): backupServiceProvider, build, build, createState, DropboxBackupScreen, _DropboxBackupScreenState, _frequency, initState (+14 more)
 
 ### Community 84 - "realtime_sync_service.dart"
-Cohesion: 0.08
-Nodes (25): _allEventsSub, catchUp, _configChatId, dispose, _getConfigChatId, _getStorageChannelIds, _handleDeleteMessages, _handleMessageContent (+17 more)
+Cohesion: 0.07
+Nodes (26): _allEventsSub, catchUp, _configChatId, dispose, _getConfigChatId, _getStorageChannelIds, _handleDeleteMessages, _handleMessageContent (+18 more)
 
 ### Community 85 - "decrypted_image_viewer.dart"
 Cohesion: 0.11
-Nodes (18): build, _buildContent, _codePattern, _codeSpan, _contentWidth, createState, _data, DecryptedTextViewer (+10 more)
+Nodes (19): build, _buildContent, _codePattern, _codeSpan, _contentWidth, createState, _data, DecryptedTextViewer (+11 more)
 
 ### Community 86 - "advanced_settings_dialogs.dart"
 Cohesion: 0.11
@@ -684,71 +677,71 @@ Nodes (19): build, _clearCache, ClearCacheDialog, _ClearCacheDialogState, create
 
 ### Community 87 - "streaming_upload_pipeline.dart"
 Cohesion: 0.06
-Nodes (30): add, _BatchEncryptionEngine, BatchEncryptor, _BatchPayload, BatchResult, batchSize, _bufferSize, _ChunkDef (+22 more)
+Nodes (33): _DigestSink, add, _BatchEncryptionEngine, BatchEncryptor, _BatchPayload, BatchResult, batchSize, _bufferSize (+25 more)
 
 ### Community 88 - "AeroDriveBackupService"
 Cohesion: 0.17
 Nodes (9): AeroDriveBackupService, Context, Int, Intent, start(), stop(), IBinder, Notification (+1 more)
 
 ### Community 89 - "../telegram/telegram_service.dart"
-Cohesion: 0.08
-Nodes (27): AppStoragePaths, _cachedAppDir, getAppDirectory, getDatabaseFile, getTdlibDirectory, AppResetHelper, showResetConfirmation, _cipher (+19 more)
+Cohesion: 0.09
+Nodes (21): aerodrive_theme.dart, app_colors.dart, accentColorValue, copyWith, fontScale, hashCode, highContrast, _loadTheme (+13 more)
 
 ### Community 90 - "folder_list_item.dart"
-Cohesion: 0.12
-Nodes (16): blobToEmbedding, clusterExistingFaces, cosineSimilarity, embeddingDimension, embeddingToBlob, extractFaceEmbedding, FaceClusteringEngine, findOrCreateCluster (+8 more)
+Cohesion: 0.08
+Nodes (24): blobToEmbedding, clusterExistingFaces, cosineSimilarity, embeddingDimension, embeddingToBlob, extractFaceEmbedding, FaceClusteringEngine, findOrCreateCluster (+16 more)
 
 ### Community 91 - "package:cryptography/cryptography.dart"
-Cohesion: 0.10
-Nodes (19): applyRemoteDriveState, _archiveAndMute, checkConfigStatus, _configChannelName, ConfigStatus, ConfigSyncService, _configWarningText, error (+11 more)
+Cohesion: 0.09
+Nodes (21): applyRemoteDriveState, _archiveAndMute, checkConfigStatus, _configChannelName, ConfigStatus, ConfigSyncService, _configWarningText, error (+13 more)
 
 ### Community 92 - "folder_repository.dart"
 Cohesion: 0.11
 Nodes (17): initialize, instance, _isInitialized, onTrayIconMouseDown, onTrayIconRightMouseDown, onTrayMenuItemClick, quitApp, restoreWindow (+9 more)
 
 ### Community 93 - "config_sync_service.dart"
-Cohesion: 0.05
-Nodes (58): AuthScreen, _AuthScreenState, DriveScreen, BreadcrumbBar, ChannelSetupWizardDialog, _GalleryItem, AudioPlayerScreen, _AudioPlayerScreenState (+50 more)
+Cohesion: 0.09
+Nodes (28): QuickAccessRow, _GalleryItem, RebuildDriveDialog, ChannelsScreen, AutoLockTimeoutDialog, _AutoLockTimeoutDialogState, build, createState (+20 more)
 
 ### Community 94 - "dart:io"
 Cohesion: 0.03
-Nodes (59): _activeDownloads, _activeRequestsByFile, ActiveStreamingRequest, addListener, _bindStreamCancellation, _buildChunkInfos, _cacheLocalFilePath, _cacheRemoteFileId (+51 more)
+Nodes (60): _activeDownloads, _activeRequestsByFile, ActiveStreamingRequest, addListener, _bindStreamCancellation, _buildChunkInfos, _cacheLocalFilePath, _cacheRemoteFileId (+52 more)
 
 ### Community 95 - "appearance_settings_screen.dart"
-Cohesion: 0.05
-Nodes (46): build, _downloadAndOpen, file, fileId, _isPreviewable, _openGeneric, openPreview, _openUniversalViewer (+38 more)
+Cohesion: 0.08
+Nodes (28): activeChannelIdProvider, activeChannelNameProvider, activeChannelStr, build, channel, channelId, _compromisedFiles, createState (+20 more)
 
 ### Community 96 - "places_service.dart"
-Cohesion: 0.09
-Nodes (21): FileSizeExtension, RelativeTimeExtension, truncate, TruncateExtension, admin, backfillPlaces, _cities, _convertToDecimal (+13 more)
+Cohesion: 0.12
+Nodes (16): admin, backfillPlaces, _cities, _convertToDecimal, country, fromJson, lat, _loadCities (+8 more)
 
 ### Community 97 - "dart:convert"
-Cohesion: 0.13
-Nodes (14): _checkStatus, _clientId, _clientSecret, connected, connectWithCode, disconnect, _email, getAccessToken (+6 more)
+Cohesion: 0.07
+Nodes (27): key, null, telegramService, userId, AppResetHelper, showResetConfirmation, _checkStatus, _clientId (+19 more)
 
 ### Community 98 - "logger.dart"
 Cohesion: 0.12
 Nodes (16): _addLog, AppLogger, clearSavedCrashLog, debug, error, getSavedCrashLog, hasSavedCrashLog, info (+8 more)
 
 ### Community 99 - "download_orchestrator.dart"
-Cohesion: 0.20
-Nodes (8): _db, enqueueUpload, getNextPendingTask, QueueRepository, removeTask, updateStatus, _uuid, Uuid
+Cohesion: 0.07
+Nodes (28): _, @DriftDatabase, AeroDriveDatabase, ChunkRepository, _db, getChunksForFile, insertChunk, updateChunkMessageId (+20 more)
 
 ### Community 100 - "face_recognition_service.dart"
-Cohesion: 0.08
-Nodes (25): checkFileSizeLimitInBytes, fixFileSizeLimit, getAvailableDriveLetters, getMountedDrive, isFileSizeLimit4GB, isWindows, mountDrive, mountLinux (+17 more)
+Cohesion: 0.12
+Nodes (16): checkFileSizeLimitInBytes, fixFileSizeLimit, getAvailableDriveLetters, getMountedDrive, isFileSizeLimit4GB, isWindows, mountDrive, mountLinux (+8 more)
 
 ### Community 101 - "auth_provider.dart"
-Cohesion: 0.19
-Nodes (14): OtpInput, _OtpInputState, _LoadingIndicator, _LoadingIndicatorState, PremiumButton, _PremiumButtonState, _CodeTextViewer, _CodeTextViewerState (+6 more)
+Cohesion: 0.07
+Nodes (29): decryptStreamRange, _incrementIv, StreamingEncryptionEngine, ChannelDescriptionCodec, _cipher, decode, encode, readPurpose (+21 more)
 
 ### Community 102 - "trash_screen.dart"
-Cohesion: 0.15
-Nodes (16): _addTag, build, createState, file, _fileTags, fromHex, initState, _isLoading (+8 more)
+Cohesion: 0.21
+Nodes (13): downloadQueueServiceProvider, uploadQueueServiceProvider, routerProvider, themeProvider, realtimeSyncServiceProvider, didChangeAppLifecycleState, build, build (+5 more)
 
 ### Community 103 - "folder_picker_dialog.dart"
-Cohesion: 0.10
-Nodes (19): bgColor, _buildAddTile, _buildCard, _buildScrollButton, color, count, createState, dispose (+11 more)
+Cohesion: 0.06
+Nodes (33): settingsUpdateProvider, bgColor, _buildAddTile, _buildCard, _buildScrollButton, color, _confirmUnpin, count (+25 more)
 
 ### Community 104 - "backup_service.dart"
 Cohesion: 0.11
@@ -756,19 +749,19 @@ Nodes (18): _argon2, _argon2LowEnd, _cipher, decryptBytes, decryptDiskToStream, 
 
 ### Community 105 - "media_gallery_screen.dart"
 Cohesion: 0.12
-Nodes (16): _apiHashController, _apiIdController, build, _buildStep, createState, dispose, _error, initState (+8 more)
+Nodes (17): _apiHashController, _apiIdController, build, _buildStep, createState, dispose, _error, initState (+9 more)
 
 ### Community 106 - "ConsumerState"
 Cohesion: 0.11
-Nodes (19): build, createState, _decryptedFile, DecryptedImageViewer, _DecryptedImageViewerState, dispose, _downloadFullChunk, _error (+11 more)
+Nodes (18): build, createState, _decryptedFile, DecryptedImageViewer, _DecryptedImageViewerState, dispose, _downloadFullChunk, _error (+10 more)
 
 ### Community 107 - "network_settings_dialogs.dart"
-Cohesion: 0.14
-Nodes (14): build, createState, dispose, _error, file, folder, _hasPassword, _isLoading (+6 more)
+Cohesion: 0.06
+Nodes (38): HexColor, _buildEmptyState, _buildFilterChip, _buildStatusBadge, _cancelTransfer, _clearHistory, createState, _currentFilter (+30 more)
 
 ### Community 108 - "upload_orchestrator.dart"
 Cohesion: 0.08
-Nodes (24): chunkLength, chunkLimit, computeFileHash, ctrIv, dekBytes, EncryptJobPayload, filePath, getOptimalChunkSize (+16 more)
+Nodes (23): chunkLength, chunkLimit, computeFileHash, ctrIv, dekBytes, EncryptJobPayload, filePath, getOptimalChunkSize (+15 more)
 
 ### Community 109 - "video_gallery_screen.dart"
 Cohesion: 0.15
@@ -779,68 +772,68 @@ Cohesion: 0.06
 Nodes (32): DriveOperationsService, inFlightFolderOps, isFolderTombstoned, loadTombstones, moveFile, moveFolder, recordFolderTombstone, ref (+24 more)
 
 ### Community 111 - "channel_discovery_service.dart"
-Cohesion: 0.15
-Nodes (12): BackupService, _collectBackupData, dropboxBackup, ensurePublicFolders, exportBackup, _getDropboxToken, getOrCreateBackupDir, _ref (+4 more)
+Cohesion: 0.14
+Nodes (17): _addTag, build, createState, file, _fileTags, fromHex, initState, _isLoading (+9 more)
 
 ### Community 112 - "purge_job.dart"
 Cohesion: 0.12
 Nodes (16): prebuilt-tdlib, aerodrive, tdlib, telegram, author, dependencies, prebuilt-tdlib, description (+8 more)
 
 ### Community 113 - "core/providers/repository_providers.dart"
-Cohesion: 0.16
-Nodes (14): authProvider, build, createState, dispose, InfrastructureSetupScreen, _InfrastructureSetupScreenState, initState, _progress (+6 more)
+Cohesion: 0.15
+Nodes (16): authProvider, build, build, createState, dispose, InfrastructureSetupScreen, _InfrastructureSetupScreenState, initState (+8 more)
 
 ### Community 114 - "telegram_manager.dart"
 Cohesion: 0.11
 Nodes (17): accounts, addClient, allAdminChannels, allEvents, allSessions, _eventController, getClient, _initPrimaryAndRestore (+9 more)
 
 ### Community 115 - "archive_viewer.dart"
-Cohesion: 0.11
-Nodes (16): _MobileLayout, _TabletLayout, AeroDriveLogo, build, size, build, PeopleScreenContent, _DocxViewer (+8 more)
+Cohesion: 0.12
+Nodes (16): _MobileLayout, _TabletLayout, PremiumSwitch, PremiumTextField, build, PeopleScreenContent, _PlaceMarkerBadge, PreviewScreen (+8 more)
 
 ### Community 116 - "Store"
 Cohesion: 0.24
 Nodes (6): Context, isConstraintError(), NewStore(), DB, ShareLink, Store
 
 ### Community 117 - "aerodrive_logo.dart"
-Cohesion: 0.21
-Nodes (13): allMediaFilesProvider, allMediaFoldersProvider, _buildAlbumsTab, _buildOptionsMenu, _buildPhotosTab, _buildTimelineContent, mediaColumnCountProvider, MediaScreen (+5 more)
+Cohesion: 0.12
+Nodes (22): build, allMediaFilesProvider, allMediaFoldersProvider, _buildAlbumsTab, _buildExploreTab, _buildOptionsMenu, _buildPhotosTab, _buildTimelineContent (+14 more)
 
 ### Community 118 - "shared_links_screen.dart"
-Cohesion: 0.12
-Nodes (15): build, createState, initState, _isLoading, LoadBalancingScreen, _LoadBalancingScreenState, _loadSettings, _selectedStrategy (+7 more)
+Cohesion: 0.08
+Nodes (29): _buildStorageCard, SidebarContent, totalStorageProvider, storageBreakdownProvider, build, CreateFolderDialog, createState, dispose (+21 more)
 
 ### Community 119 - "download_orchestrator.dart"
 Cohesion: 0.13
 Nodes (20): duplicateCleanerServiceProvider, build, _buildEmptyTab, cleanerDuplicatesProvider, cleanerLargeFilesProvider, CleanerScreen, cleanerScreenshotsProvider, _CleanerScreenState (+12 more)
 
 ### Community 120 - "about_screen.dart"
-Cohesion: 0.16
-Nodes (15): _TransferBadge, _showBackgroundTasksBottomSheet, HexColor, build, FloatingTransferCard, aggregateTransferProgressProvider, build, db (+7 more)
+Cohesion: 0.09
+Nodes (23): driveOperationsServiceProvider, _toggleFavorite, _toggleFavorite, _handleToggleStar, _toggleFavorite, _toggleFavorite, _toggleFavorite, build (+15 more)
 
 ### Community 121 - "companion_server_dialogs.dart"
 Cohesion: 0.17
 Nodes (12): build, CompanionServerDialog, _CompanionServerDialogState, createState, initState, _isLoading, _keyController, _load (+4 more)
 
 ### Community 122 - "AeroDriveDatabase"
-Cohesion: 0.22
-Nodes (8): migration, _openConnection, schemaVersion, core/utils/app_storage_paths.dart, int get, MigrationStrategy get, package:drift/native.dart, tables.dart
+Cohesion: 0.05
+Nodes (42): AppStoragePaths, _cachedAppDir, getAppDirectory, getDatabaseFile, getTdlibDirectory, migration, _openConnection, schemaVersion (+34 more)
 
 ### Community 123 - "dart:math"
-Cohesion: 0.10
-Nodes (20): AIQueueService, aiQueueServiceProvider, _battery, _isProcessing, _ref, triggerQueue, authenticate, BiometricAuthService (+12 more)
+Cohesion: 0.18
+Nodes (10): authenticate, BiometricAuthService, isAppLockEnabled, isBiometricsSupported, _localAuth, ref, setAppLockEnabled, core/providers/repository_providers.dart (+2 more)
 
 ### Community 124 - "file_decryption_util.dart"
-Cohesion: 0.07
-Nodes (31): analyzeDirectory, _ensureFolderHierarchy, foldersCreated, importTakeoutDirectory, _mediaExtensions, _ref, sidecarsMatched, TakeoutImporterService (+23 more)
+Cohesion: 0.12
+Nodes (18): takeoutImporterServiceProvider, TakeoutImportSummary, build, _buildStatRow, createState, _formatBytes, _importProgress, _isAnalyzing (+10 more)
 
 ### Community 125 - "media_settings_dialogs.dart"
-Cohesion: 0.18
-Nodes (11): AppLockScreen, _AppLockScreenState, build, createState, _errorMessage, initState, _isAuthenticating, onUnlocked (+3 more)
+Cohesion: 0.15
+Nodes (39): offlinePinnedIdsProvider, _buildAppBar, _clearSelection, _deleteSelectedIfAny, _deselectChildItem, _handleDownloadSelected, _handleKeyEvent, _renameSelectedIfAny (+31 more)
 
 ### Community 126 - "Ref"
-Cohesion: 0.22
-Nodes (9): _checkForInterruptedImports, _resumeImport, _loadShares, _revokeShare, _executeImport, ImportLinkDialog, _ImportLinkDialogState, _generateLink (+1 more)
+Cohesion: 0.15
+Nodes (16): AutoRetryCountDialog, _AutoRetryCountDialogState, BandwidthLimitDialog, _BandwidthLimitDialogState, build, createState, initState, _limit (+8 more)
 
 ### Community 127 - "wWinMain"
 Cohesion: 0.24
@@ -851,24 +844,24 @@ Cohesion: 0.23
 Nodes (5): AuthorizationState, Login process.          Must be called before any other call.         It sends i, Verifies a telegram code and continues the authorization process          Args:, Verifies a telegram password and continues the authorization process          Ar, Finishes the new user registration process          Args:           first the us
 
 ### Community 129 - "AeroDrive Backend API"
-Cohesion: 0.20
-Nodes (10): AeroDrive Backend API, Authentication, Base URL, CORS, Error Responses, GET /health, Health, POST /auth/token (+2 more)
+Cohesion: 0.13
+Nodes (15): AeroDrive Backend API, Authentication, Base URL, CORS, DELETE /share-links/:id, Error Responses, GET /health, GET /s/:token (+7 more)
 
 ### Community 130 - "settings_repository.dart"
-Cohesion: 0.18
-Nodes (28): offlinePinnedIdsProvider, _clearSelection, _deleteSelectedIfAny, _deselectChildItem, _handleDownloadSelected, _handleKeyEvent, _renameSelectedIfAny, _selectAllVisible (+20 more)
+Cohesion: 0.22
+Nodes (9): quickAccessStatsProvider, build, QuickAccessToolsScreen, build, build, ../core/theme/app_colors.dart, global_progress_bar.dart, package:flutter/material.dart (+1 more)
 
 ### Community 131 - "video_thumbnail_service.dart"
 Cohesion: 0.14
 Nodes (13): duration, _extractRepresentativeFrame, generateSmartThumbnail, _getDurationOnly, path, _thumbnailPlugin, VideoThumbnailResult, VideoThumbnailService (+5 more)
 
 ### Community 132 - "package:flutter_riverpod/flutter_riverpod.dart"
-Cohesion: 0.05
-Nodes (46): build, CreateFolderDialog, _CreateFolderDialogState, createState, dispose, _isEncrypted, _nameController, _selectedColorHex (+38 more)
+Cohesion: 0.29
+Nodes (7): TelegramInitDebugInfo, build, createState, _isExpanded, SyncDebugOverlay, _SyncDebugOverlayState, ../core/utils/reset_helper.dart
 
 ### Community 133 - "backup_folder_mapper.dart"
-Cohesion: 0.09
-Nodes (45): databaseProvider, fileRepositoryProvider, folderRepositoryProvider, activityServiceProvider, configSyncServiceProvider, _handleCopySelected, _handleDeleteSelected, _handleMoveSelected (+37 more)
+Cohesion: 0.11
+Nodes (35): databaseProvider, fileRepositoryProvider, activityServiceProvider, configSyncServiceProvider, _checkForInterruptedImports, _handleCopySelected, _handleDeleteSelected, _handleMoveSelected (+27 more)
 
 ### Community 134 - "manifest.json"
 Cohesion: 0.18
@@ -891,8 +884,8 @@ Cohesion: 0.20
 Nodes (11): build, ClearThumbnailCacheDialog, createState, initState, _load, _quality, _size, ThumbnailCacheSizeDialog (+3 more)
 
 ### Community 139 - "package:flutter/foundation.dart"
-Cohesion: 0.13
-Nodes (14): confirmAndDownloadFolder, _dialogStatRow, emptyFolderRelativePaths, fileRelativePaths, files, FolderTreeHelper, FolderTreeScanResult, formatBytes (+6 more)
+Cohesion: 0.15
+Nodes (13): build, createState, db, files, folders, _formatBytes, _invalidateAllViews, _selectedFileIds (+5 more)
 
 ### Community 140 - "quick_access_row.dart"
 Cohesion: 0.14
@@ -903,20 +896,20 @@ Cohesion: 0.29
 Nodes (4): Handler, Router, Request, ResponseWriter
 
 ### Community 142 - "dart:typed_data"
-Cohesion: 0.13
-Nodes (13): decryptStreamRange, _incrementIv, StreamingEncryptionEngine, _downloadFile, _fetchThumbnailFromTelegram, _generateAndCacheThumbnail, getThumbnail, _ref (+5 more)
+Cohesion: 0.25
+Nodes (8): build, createState, initState, _isLoading, LoadBalancingScreen, _LoadBalancingScreenState, _loadSettings, _selectedStrategy
 
 ### Community 143 - "config.go"
 Cohesion: 0.39
 Nodes (7): main(), generateNewConfig(), generateRandomString(), LoadOrGenerate(), safeLastN(), NewRouter(), Config
 
 ### Community 144 - "security_providers.dart"
-Cohesion: 0.25
-Nodes (7): ChunkRepository, _db, getChunksForFile, insertChunk, updateChunkMessageId, _uuid, ../db/database.dart
+Cohesion: 0.15
+Nodes (14): build, createState, db, file, _GalleryItem, GalleryScreenContent, initState, _isLoading (+6 more)
 
 ### Community 145 - "breadcrumb_bar.dart"
-Cohesion: 0.18
-Nodes (10): CaptionDecryptor, CaptionSerializer, _cipher, deserialize, _encryptAndEncode, _sanitizeForJson, serializeFile, serializeFolder (+2 more)
+Cohesion: 0.14
+Nodes (13): analyzeDirectory, _ensureFolderHierarchy, foldersCreated, importTakeoutDirectory, _mediaExtensions, _ref, sidecarsMatched, TakeoutImporterService (+5 more)
 
 ### Community 146 - "phone_validator.dart"
 Cohesion: 0.29
@@ -939,8 +932,8 @@ Cohesion: 0.29
 Nodes (4): MainActivity, Bundle, FlutterEngine, FlutterFragmentActivity
 
 ### Community 151 - "streamingServerProvider"
-Cohesion: 0.12
-Nodes (17): streamingServerProvider, dispose, _initStream, dispose, _initStream, dispose, build, createState (+9 more)
+Cohesion: 0.20
+Nodes (9): build, createState, _currentIndex, dispose, files, initialIndex, initState, _pageController (+1 more)
 
 ### Community 152 - "AeroDrive Website Image Assets Guide"
 Cohesion: 0.50
@@ -963,12 +956,12 @@ Cohesion: 0.17
 Nodes (12): Execution Plan, [MODIFY] [pubspec.yaml](file:///e:/Projects/AeroDrive/app/pubspec.yaml), [NEW] [aerodrive_logo.dart](file:///e:/Projects/AeroDrive/app/lib/widgets/aerodrive_logo.dart), [NEW] [analysis_options.yaml](file:///e:/Projects/AeroDrive/app/analysis_options.yaml), [NEW] [.gitignore](file:///e:/Projects/AeroDrive/.gitignore), [NEW] [main.dart](file:///e:/Projects/AeroDrive/app/lib/main.dart), Step 0C — Dependencies & Configuration, Step 0G — Placeholder Feature Screens (+4 more)
 
 ### Community 158 - "purge_job.dart"
-Cohesion: 0.15
-Nodes (12): chunksToDelete, completeHardDelete, deleteTelegramMessages, ExpiredMessagesPayload, fileIdsToPurge, findExpiredItems, folderIdsToPurge, PurgeJob (+4 more)
+Cohesion: 0.14
+Nodes (13): chunksToDelete, completeHardDelete, deleteTelegramMessages, ExpiredMessagesPayload, fileIdsToPurge, findExpiredItems, folderIdsToPurge, PurgeJob (+5 more)
 
 ### Community 159 - "AppRouterNotifier"
-Cohesion: 0.25
-Nodes (7): showCreateOrUploadOptions, targetFolderId, create_folder_dialog.dart, domain/folder_scanner.dart, ../file_picker_util.dart, package:file_picker/file_picker.dart, package:permission_handler/permission_handler.dart
+Cohesion: 0.29
+Nodes (6): ChannelLoadBalancer, getStorageChannels, selectFileBaseIndex, selectStorageChannel, dart:math, data/repositories/settings_repository.dart
 
 ### Community 195 - "Phase 0 — AeroDrive Scaffolding (Revised)"
 Cohesion: 0.20
@@ -983,12 +976,12 @@ Cohesion: 0.17
 Nodes (11): 1. Install Dependencies, 2. Run Code Generation, 3. Run the App, AeroDrive Flutter Client, Android:, 🏗️ Architecture & Modules, 📖 Main Documentation, 🚀 Running Locally (+3 more)
 
 ### Community 198 - "_ThumbnailOrCoverState"
-Cohesion: 0.09
-Nodes (21): _buildSegment, createState, dispose, _scrollController, _scrollToEnd, db, fileTagsProvider, getTagsForFile (+13 more)
+Cohesion: 0.06
+Nodes (35): _downloadFile, _fetchThumbnailFromTelegram, _generateAndCacheThumbnail, getThumbnail, _ref, ThumbnailService, AIQueueService, aiQueueServiceProvider (+27 more)
 
 ### Community 199 - "network_settings_dialogs.dart"
-Cohesion: 0.11
-Nodes (19): OfflinePinnedIdsNotifier, _db, RecoveryScanner, _ref, runDisasterRecovery, telegram, _telegramService, ZeroDBRecoveryService (+11 more)
+Cohesion: 0.23
+Nodes (12): AppError, AuthError, cause, CryptoError, FileOperationError, floodWaitSeconds, message, NetworkError (+4 more)
 
 ### Community 200 - "Compliance"
 Cohesion: 0.20
@@ -1003,8 +996,8 @@ Cohesion: 0.29
 Nodes (7): [NEW] [docs/API.md](file:///e:/Projects/AeroDrive/docs/API.md), [NEW] [docs/ARCHITECTURE.md](file:///e:/Projects/AeroDrive/docs/ARCHITECTURE.md), [NEW] [docs/COMPLIANCE.md](file:///e:/Projects/AeroDrive/docs/COMPLIANCE.md), [NEW] [docs/SECURITY.md](file:///e:/Projects/AeroDrive/docs/SECURITY.md), [NEW] [LICENSE](file:///e:/Projects/AeroDrive/LICENSE), [NEW] [README.md](file:///e:/Projects/AeroDrive/README.md), Step 0M — Documentation
 
 ### Community 203 - "splash_screen.dart"
-Cohesion: 0.13
-Nodes (18): hasNavigatedPastSplashProvider, appLockEnabledProvider, isVaultUnlockedProvider, build, createState, initState, paint, _progress (+10 more)
+Cohesion: 0.33
+Nodes (6): FolderNameTooLongException, FolderPathTooLongException, StreamCancelledException, _TelegramChunkException, SharePasswordRequiredException, Exception
 
 ### Community 204 - "Step 0K — Go Companion Backend"
 Cohesion: 0.33
@@ -1067,64 +1060,56 @@ Cohesion: 0.29
 Nodes (7): ✨ Features, ⚡ Infinite Storage & Resilient Transfers, 🧠 On-Device AI & Media Intelligence, 📑 Productivity & Power Tools, 🎬 Universal In-App Previews, 🌐 WebDAV & Cross-Platform Ecosystem, 🛡️ Zero-Knowledge Security & Privacy
 
 ### Community 225 - "dart:typed_data"
-Cohesion: 0.29
-Nodes (9): _buildStorageCard, SidebarContent, totalStorageProvider, storageBreakdownProvider, build, StorageBanner, build, StorageWidget (+1 more)
+Cohesion: 0.40
+Nodes (5): build, fileId, FileTagsRow, fileTagsStreamProvider, ../../tags/tag_providers.dart
 
 ### Community 228 - "Share Links"
-Cohesion: 0.25
-Nodes (17): currentFolderIdProvider, folderItemsCountProvider, folderSizeProvider, navigationStackProvider, quickAccessStatsProvider, build, QuickAccessToolsScreen, _BreadcrumbBarState (+9 more)
+Cohesion: 0.40
+Nodes (5): build, FacesScreen, _FacesScreenState, _mergeSelectedClusters, faceClustersProvider
 
 ### Community 230 - "_runSync"
-Cohesion: 0.29
-Nodes (7): createState, _formatSize, _getTransferName, UploadQueueScreen, _UploadQueueScreenState, dart:math, ../transfers/transfers_screen.dart
+Cohesion: 0.11
+Nodes (22): offlinePinServiceProvider, streamingServerProvider, _AuthScreenState, FullscreenVideoScreen, _FullscreenVideoScreenState, dispose, _initStream, _AudioPlayerScreenState (+14 more)
 
-### Community 232 - "[1.8.62] - 2026-03-06"
-Cohesion: 0.40
-Nodes (5): DogEarFilePainter, StarfieldPainter, _GridPainter, _StarfieldPainter, CustomPainter
+### Community 232 - "Share Links"
+Cohesion: 0.50
+Nodes (4): AeroThemeState, ThemeNotifier, DropboxService, StateNotifier
 
 ### Community 281 - "WebDavServer"
-Cohesion: 0.17
-Nodes (11): offlinePinServiceProvider, _initStreamForCurrent, bytes, _downloadChunk, file, loadDecryptedFile, localPath, res (+3 more)
+Cohesion: 0.11
+Nodes (16): db, channel, paths, pickFilesForUpload, result, bytes, _downloadChunk, file (+8 more)
 
 ### Community 282 - "[1.8.12] - 2023-03-18"
-Cohesion: 0.67
-Nodes (3): _, @DriftDatabase, AeroDriveDatabase
+Cohesion: 0.18
+Nodes (11): AppLockScreen, _AppLockScreenState, build, createState, _errorMessage, initState, _isAuthenticating, onUnlocked (+3 more)
 
 ### Community 283 - "themeProvider"
-Cohesion: 0.17
-Nodes (11): build, _buildAppHero, _buildCard, _buildDeveloperCard, _buildDivider, _buildLinkTile, _buildSignatureCredit, _buildSocialButton (+3 more)
+Cohesion: 0.15
+Nodes (12): AboutScreen, build, _buildAppHero, _buildCard, _buildDeveloperCard, _buildDivider, _buildLinkTile, _buildSignatureCredit (+4 more)
 
 ### Community 285 - "telegramManagerProvider"
-Cohesion: 0.09
-Nodes (23): BackgroundServiceManager, _channel, startService, stopService, BootService, _channel, isBootCompleted, ctrIv (+15 more)
+Cohesion: 0.07
+Nodes (32): _appName, enableWebClientBasicAuth, isStartupEnabled, isWebClientBasicAuthEnabled, isWindows, _registryKey, setStartupEnabled, WindowsStartupService (+24 more)
 
 ### Community 286 - "appearance_settings_screen.dart"
-Cohesion: 0.11
-Nodes (19): AeroThemePreset, themeProvider, AppearanceSettingsScreen, build, defaultVal, icon, isSelected, label (+11 more)
-
-### Community 287 - "transfers_screen.dart"
-Cohesion: 0.07
-Nodes (30): build, _buildEmptyState, _buildFilterChip, _buildStatusBadge, _cancelTransfer, _clearHistory, createState, _currentFilter (+22 more)
-
-### Community 289 - "TelegramService"
-Cohesion: 0.29
-Nodes (7): _buildExploreTab, exploreDataProvider, build, Route /media/memories, Route /media/people, Route /media/places, Route /media/smart-tags
+Cohesion: 0.12
+Nodes (16): AeroThemePreset, AppearanceSettingsScreen, defaultVal, icon, isSelected, label, _ModeCard, onTap (+8 more)
 
 ### Community 290 - "aerodrive_logo.dart"
 Cohesion: 0.13
 Nodes (14): AeroDriveLogo, Animation, AnimationController, AeroDriveLogoSize, _AeroDriveLogoState, build, _controller, createState (+6 more)
 
 ### Community 295 - "[1.8.1] - 2022-04-10"
-Cohesion: 0.24
-Nodes (10): downloadQueueServiceProvider, uploadQueueServiceProvider, routerProvider, autoBackupWatcherProvider, _saveProfiles, AeroDriveApp, _AeroDriveAppState, build (+2 more)
+Cohesion: 0.11
+Nodes (18): clearKey, _instance, isUnlocked, _key, MasterKeyProvider, setKey, audioFiles, _AudioItem (+10 more)
 
-### Community 297 - "Share Links"
-Cohesion: 0.40
-Nodes (5): DELETE /share-links/:id, GET /s/:token, GET /share-links, POST /share-links, Share Links
+### Community 297 - "TelegramService"
+Cohesion: 0.15
+Nodes (13): AuthNotifier, AuthState, _ensureInfrastructure, forceUnauthenticated, _hasBeenAuthenticated, _init, _ref, _telegramAuthStateProvider (+5 more)
 
-### Community 298 - "[1.8.60] - 2026-01-10"
-Cohesion: 0.67
-Nodes (3): _DigestSink, _DigestSink, Sink
+### Community 299 - "DateTime"
+Cohesion: 0.33
+Nodes (5): FileSizeExtension, RelativeTimeExtension, truncate, TruncateExtension, DateTime
 
 ### Community 308 - "chunk_repository.dart"
 Cohesion: 0.11
@@ -1136,47 +1121,43 @@ Nodes (14): avatarFileId, DbFaceService, FaceCluster, faceClustersProvider, Face
 
 ### Community 355 - "thumbnail_cache_service.dart"
 Cohesion: 0.06
-Nodes (33): AeroDriveTheme, _buildTextTheme, cardBackground, categoryAudio, categoryAudioBg, categoryDocuments, categoryDocumentsBg, categoryImages (+25 more)
+Nodes (35): AeroDriveTheme, AeroThemeTokens, _buildTextTheme, cardBackground, categoryAudio, categoryAudioBg, categoryDocuments, categoryDocumentsBg (+27 more)
 
 ### Community 413 - "@visibleForTesting"
 Cohesion: 0.67
 Nodes (3): @visibleForTesting, buildChunkInfosForTesting, decryptCtrSubChunkIsolate
 
 ### Community 417 - "offline_pin_service.dart"
-Cohesion: 0.08
-Nodes (22): db, getOfflineDirectory, getOfflineFile, getTotalOfflineBytes, initialize, isPinned, _kOfflinePinnedSettingKey, _loadRegistry (+14 more)
+Cohesion: 0.12
+Nodes (15): getOfflineDirectory, getOfflineFile, getTotalOfflineBytes, initialize, isPinned, _kOfflinePinnedSettingKey, _loadRegistry, OfflinePinService (+7 more)
 
 ### Community 545 - "folder_repository.dart"
-Cohesion: 0.11
-Nodes (18): createFolder, _db, FolderNameTooLongException, FolderPathTooLongException, FolderRepository, getFolderContents, getFolderPath, getSubfolders (+10 more)
+Cohesion: 0.15
+Nodes (12): createFolder, _db, FolderRepository, getFolderContents, getFolderPath, getSubfolders, message, restoreFolder (+4 more)
 
 ### Community 567 - "settings_repository.dart"
 Cohesion: 0.13
 Nodes (14): clearAllSettings, clearSetting, _db, getBoolSetting, getInt, getIntSetting, getSetting, getString (+6 more)
 
-### Community 575 - "file_repository.dart"
-Cohesion: 0.20
-Nodes (9): createFileEntry, _db, FileRepository, getFileByHash, getFilesInFolder, restoreFile, softDelete, trashFile (+1 more)
-
 ## Knowledge Gaps
-- **2883 isolated node(s):** `message`, `cause`, `floodWaitSeconds`, `toString`, `AppConstants` (+2878 more)
+- **2895 isolated node(s):** `message`, `cause`, `floodWaitSeconds`, `toString`, `AppConstants` (+2890 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **76 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `AsyncResult` connect `AsyncResult` to `AuthorizationState`, `.send_message`, `download_orchestrator.dart`, `Telegram`?**
   _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **Why does `build` connect `dropbox_backup_screen.dart` to `settings_repository.dart`, `Share Links`, `backup_folder_mapper.dart`, `preview_router.dart`, `drive_screen.dart`?**
+- **Why does `build` connect `dropbox_backup_screen.dart` to `backup_folder_mapper.dart`, `trash_screen.dart`, `transfers_screen.dart`, `media_settings_dialogs.dart`, `drive_screen.dart`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
-- **Why does `databaseProvider` connect `backup_folder_mapper.dart` to `settings_repository.dart`, `package:flutter_riverpod/flutter_riverpod.dart`, `package:flutter/foundation.dart`, `auto_backup_settings_dialogs.dart`, `preview_router.dart`, `WebDavServer`, `backup_dialogs.dart`, `transfers_screen.dart`, `offline_pin_service.dart`, `media_player_screen.dart`, `faces_screen.dart`, `places_screen.dart`, `folder_picker_dialog.dart`, `dart:io`, `press_and_hold_preview.dart`, `chunk_repository.dart`, `dropbox_backup_screen.dart`, `smart_tags_screen.dart`, `package:uuid/uuid.dart`, `isSelectionModeProvider`, `shared_links_screen.dart`, `transfers_screen.dart`, `advanced_settings_dialogs.dart`, `config_sync_service.dart`, `dart:io`, `appearance_settings_screen.dart`, `Share Links`, `ConsumerState`, `telegram_manager.dart`, `about_screen.dart`, `Ref`?**
-  _High betweenness centrality (0.007) - this node is a cross-community bridge._
+- **Why does `settingsRepositoryProvider` connect `transfers_screen.dart` to `media_player_screen.dart`, `trash_screen.dart`, `folder_picker_dialog.dart`, `transfer_progress_bar.dart`, `media_gallery_screen.dart`, `global_progress_bar.dart`, `dart:typed_data`, `auto_backup_settings_dialogs.dart`, `streaming_server.dart`, `preview_router.dart`, `aerodrive_logo.dart`, `dropbox_backup_screen.dart`, `telegram_manager.dart`, `Ref`, `backup_dialogs.dart`, `config_sync_service.dart`, `proxy_settings_screen.dart`, `repository_providers.dart`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **What connects `message`, `cause`, `floodWaitSeconds` to the rest of the system?**
-  _2883 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2895 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Database & Schema` be split into smaller, more focused modules?**
   _Cohesion score 0.021052631578947368 - nodes in this community are weakly interconnected._
 - **Should `Telegram Client Service` be split into smaller, more focused modules?**
-  _Cohesion score 0.021739130434782608 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.021505376344086023 - nodes in this community are weakly interconnected._
 - **Should `Media UI Screens` be split into smaller, more focused modules?**
   _Cohesion score 0.030303030303030304 - nodes in this community are weakly interconnected._

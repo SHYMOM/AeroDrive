@@ -28,6 +28,7 @@ class StreamingServer {
   HttpServer? _server;
   
   static const int _maxCacheSize = 100;
+  static int get _maxLocalPathCacheSize => (Platform.isAndroid || Platform.isIOS) ? 12 : 40;
 
   /// Sub-chunk page size for AES-CTR streaming (2MB).
   /// Exactly divisible by 16 bytes (2,097,152 % 16 == 0), ensuring bounded heap (<30MB)
@@ -49,8 +50,17 @@ class StreamingServer {
     while (_remoteFileIdCache.length > _maxCacheSize) {
       _remoteFileIdCache.remove(_remoteFileIdCache.keys.first);
     }
-    while (_localFilePathCache.length > _maxCacheSize) {
-      _localFilePathCache.remove(_localFilePathCache.keys.first);
+    while (_localFilePathCache.length > _maxLocalPathCacheSize) {
+      final evictedFileId = _localFilePathCache.keys.first;
+      _localFilePathCache.remove(evictedFileId);
+      if (!_activeDownloads.containsKey(evictedFileId)) {
+        try {
+          unawaited(ref.read(telegramServiceProvider.notifier).sendRequest({
+            '@type': 'deleteFile',
+            'file_id': evictedFileId,
+          }));
+        } catch (_) {}
+      }
     }
   }
 
@@ -523,6 +533,9 @@ class StreamingServer {
       final int chunkEnd = min(endOffset - startOffset, endPlain - startOffset);
 
       if (chunkStart > chunkEnd) continue;
+      if (chunk.channelId == null || chunk.messageId == null || chunk.messageId! <= 0) {
+        throw Exception("Missing channelId or messageId for chunk ${chunk.chunkIndex}");
+      }
 
       final telegram = await _resolveClientForChannel(chunk.channelId!);
       token.throwIfCancelled();

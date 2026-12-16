@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart' as drift;
@@ -12,6 +13,7 @@ import '../../core/providers/repository_providers.dart';
 import '../../core/providers/security_providers.dart';
 import '../../data/db/database.dart';
 import '../../features/drive/providers/drive_providers.dart';
+import '../../features/media/media_screen.dart';
 import '../../features/telegram/telegram_manager.dart';
 import '../../features/telegram/telegram_service.dart';
 import '../../features/trash/trash_screen.dart';
@@ -129,6 +131,8 @@ class RealtimeSyncService {
   /// Incremental catch-up sync sweep:
   /// Queries recent messages from all storage channels to discover any uploads,
   /// folder creations, or changes made from other devices while this device was offline.
+  /// When [force] is true, also reconciles local files/folders against Telegram so
+  /// items permanently deleted on another device are purged locally.
   Future<void> catchUp({bool force = false}) async {
     if (_isCatchingUp) return;
     _isCatchingUp = true;
@@ -138,68 +142,19 @@ class RealtimeSyncService {
       if (masterKeyBytes == null) return;
       final masterKey = SecretKey(masterKeyBytes);
 
-      final telegramAccounts = _ref.read(telegramManagerProvider);
-      if (telegramAccounts.isEmpty) return;
-      final primary = telegramAccounts.first;
-      if (primary.authState != TelegramAuthState.ready) return;
+      final manager = _ref.read(telegramManagerProvider.notifier);
+      final readyClients = manager.readyClients;
+      if (readyClients.isEmpty) return;
 
-      final channelIds = await _getStorageChannelIds();
       final db = _ref.read(databaseProvider);
       var dbChanged = false;
 
-      for (final channelId in channelIds) {
-        try {
-          // Pre-open chat to maintain live TDLib subscription
-          await primary.sendRequest({
-            "@type": "openChat",
-            "chat_id": channelId,
-          });
-
-          // Fetch recent messages
-          final history = await primary.sendRequest({
-            "@type": "getChatHistory",
-            "chat_id": channelId,
-            "from_message_id": 0,
-            "offset": 0,
-            "limit": 50,
-            "only_local": false,
-          });
-
-          final messages = history['messages'] as List<dynamic>?;
-          if (messages == null || messages.isEmpty) continue;
-
-          var consecutiveKnown = 0;
-          for (final msg in messages) {
-            final msgMap = msg as Map<String, dynamic>;
-            final messageId = msgMap['id'] as int?;
-            if (messageId == null) continue;
-
-            // Check if we already have this chunk locally
-            final existingChunk = await (db.select(db.chunks)
-              ..where((c) => c.channelId.equals(channelId) & c.messageId.equals(messageId)))
-              .getSingleOrNull();
-
-            if (existingChunk != null) {
-              consecutiveKnown++;
-              if (consecutiveKnown >= 5 && !force) {
-                // Messages are newest-first; finding 5 consecutive known messages means caught up
-                break;
-              }
-              continue;
-            }
-
-            final processed = await processMessage(msgMap, channelId, masterKey);
-            if (processed) {
-              dbChanged = true;
-            }
-          }
-        } catch (e) {
-          AppLogger.warning('RealtimeSync: catchUp failed for channel $channelId: $e');
-        }
-      }
-
-      // Check remote config channel for drive state (trash, deletions, config updates)
+      // 1. Apply remote config state FIRST (tombstones, trashed items, favorites)
+      // so deleted items are purged before scanning channel history.
       final configService = _ref.read(configSyncServiceProvider);
+      if (force) {
+        await configService.purgeExpiredTrash();
+      }
       final restoredConfig = await configService.restoreConfigFromChannel();
       if (restoredConfig != null && restoredConfig.isNotEmpty) {
         try {
@@ -209,17 +164,252 @@ class RealtimeSyncService {
         } catch (_) {}
       }
 
-      if (dbChanged) {
-        _ref.read(dbRebuildVersionProvider.notifier).update((state) => state + 1);
+      // Build channelId -> accountId map for multi-account support
+      final settingsRepo = _ref.read(settingsRepositoryProvider);
+      final rawChannels = await settingsRepo.getSetting('storage_channels_list');
+      final Map<int, String> channelAccountMap = {};
+      if (rawChannels != null && rawChannels.isNotEmpty) {
+        try {
+          final List<dynamic> decoded = jsonDecode(rawChannels);
+          for (final ch in decoded) {
+            final cid = ch['id'] is String ? int.tryParse(ch['id']) : ch['id'] as int?;
+            final acc = ch['accountId']?.toString();
+            if (cid != null && acc != null && acc.isNotEmpty) {
+              channelAccountMap[cid] = acc;
+            }
+          }
+        } catch (_) {}
+      }
+
+      final channelIds = await _getStorageChannelIds();
+
+      for (final channelId in channelIds) {
+        try {
+          var client = manager.getClient(channelAccountMap[channelId] ?? 'primary');
+          if (client.authState != TelegramAuthState.ready) {
+            client = readyClients.first;
+          }
+
+          // Pre-open chat to maintain live TDLib subscription
+          await client.sendRequest({
+            "@type": "openChat",
+            "chat_id": channelId,
+          });
+
+          // Fetch recent messages (paginate up to 200 when force == true)
+          int fromMessageId = 0;
+          int scanned = 0;
+          final maxToScan = force ? 200 : 50;
+          var consecutiveKnown = 0;
+          var stopChannel = false;
+
+          while (scanned < maxToScan && !stopChannel) {
+            final history = await client.sendRequest({
+              "@type": "getChatHistory",
+              "chat_id": channelId,
+              "from_message_id": fromMessageId,
+              "offset": 0,
+              "limit": 50,
+              "only_local": false,
+            });
+
+            final messages = history['messages'] as List<dynamic>?;
+            if (messages == null || messages.isEmpty) break;
+
+            for (final msg in messages) {
+              final msgMap = msg as Map<String, dynamic>;
+              final messageId = msgMap['id'] as int?;
+              if (messageId == null) continue;
+              fromMessageId = messageId;
+              scanned++;
+
+              // Check if we already have this chunk locally
+              final existingChunk = await (db.select(db.chunks)
+                ..where((c) => c.channelId.equals(channelId) & c.messageId.equals(messageId)))
+                .getSingleOrNull();
+
+              if (existingChunk != null) {
+                consecutiveKnown++;
+                if (consecutiveKnown >= 5 && !force) {
+                  stopChannel = true;
+                  break;
+                }
+                continue;
+              }
+
+              final processed = await processMessage(msgMap, channelId, masterKey);
+              if (processed) {
+                dbChanged = true;
+              }
+            }
+
+            if (messages.length < 50) break;
+          }
+
+          // 2. When force == true (pull-to-refresh / manual sync), verify local items
+          // still exist on Telegram and purge any that were deleted on another device.
+          if (force) {
+            final reconciled = await _reconcileDeletedItemsInChannel(db, client, channelId);
+            if (reconciled) dbChanged = true;
+          }
+        } catch (e) {
+          AppLogger.warning('RealtimeSync: catchUp failed for channel $channelId: $e');
+        }
+      }
+
+      if (dbChanged || force) {
+        if (dbChanged) {
+          _ref.read(dbRebuildVersionProvider.notifier).update((state) => state + 1);
+        }
         _ref.invalidate(folderContentsProvider);
         _ref.invalidate(trashedItemsProvider);
-        AppLogger.info('RealtimeSync: Catch-up completed with new items synced.');
+        _ref.invalidate(exploreDataProvider);
+        _ref.invalidate(allMediaFilesProvider);
+        _ref.invalidate(allMediaFoldersProvider);
+        AppLogger.info('RealtimeSync: Catch-up completed (dbChanged=$dbChanged, force=$force).');
       }
     } catch (e, s) {
       AppLogger.error('RealtimeSync: catchUp error', e, s);
     } finally {
       _isCatchingUp = false;
     }
+  }
+
+  /// Verifies that local active files & folders in [channelId] still exist on Telegram.
+  /// Any file whose primary chunk message was permanently deleted/revoked on Telegram
+  /// (TDLib returns `null` from `getMessages`) is purged from the local DB & cache.
+  Future<bool> _reconcileDeletedItemsInChannel(
+    AeroDriveDatabase db,
+    TelegramService client,
+    int channelId,
+  ) async {
+    var dbChanged = false;
+    final cutoff = DateTime.now().subtract(const Duration(seconds: 30));
+
+    try {
+      // A. Reconcile folders with manifestMessages in this channel
+      final localManifests = await (db.select(db.manifestMessages)
+        ..where((m) => m.channelId.equals(channelId) & m.telegramMessageId.isNotNull() & m.telegramMessageId.isBiggerThanValue(0)))
+        .get();
+
+      final folderMsgMap = <int, String>{};
+      for (final m in localManifests) {
+        final fid = m.id.startsWith('folder_') ? m.id.substring('folder_'.length) : m.id;
+        folderMsgMap[m.telegramMessageId!] = fid;
+      }
+
+      final folderMsgIds = folderMsgMap.keys.toList();
+      final missingFolderIds = <String>{};
+      final missingManifestIds = <String>{};
+      for (var i = 0; i < folderMsgIds.length; i += 100) {
+        final batch = folderMsgIds.sublist(i, i + 100 > folderMsgIds.length ? folderMsgIds.length : i + 100);
+        try {
+          final res = await client.getMessages(channelId, batch);
+          if (res['@type'] == 'messages') {
+            final msgs = res['messages'] as List<dynamic>?;
+            if (msgs != null && msgs.length == batch.length) {
+              for (var j = 0; j < batch.length; j++) {
+                if (msgs[j] == null) {
+                  final fid = folderMsgMap[batch[j]];
+                  if (fid != null) {
+                    // Check folder age to avoid racing newly-created folders
+                    final fRow = await (db.select(db.folders)..where((f) => f.id.equals(fid))).getSingleOrNull();
+                    if (fRow != null && (fRow.createdAt == null || fRow.createdAt!.isBefore(cutoff))) {
+                      missingFolderIds.add(fid);
+                      missingManifestIds.add(fid);
+                      missingManifestIds.add('folder_$fid');
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } catch (e) {
+          AppLogger.warning('RealtimeSync: Folder reconciliation getMessages failed for $channelId: $e');
+        }
+      }
+
+      if (missingFolderIds.isNotEmpty) {
+        await (db.delete(db.manifestMessages)..where((m) => m.id.isIn(missingManifestIds.toList()))).go();
+        await (db.delete(db.folders)..where((f) => f.id.isIn(missingFolderIds.toList()))).go();
+        dbChanged = true;
+        AppLogger.info('RealtimeSync: Purged ${missingFolderIds.length} deleted folder(s) from channel $channelId');
+      }
+
+      // B. Reconcile files whose primary chunk (chunkIndex 0) lives in this channel
+      final channelChunks = await (db.select(db.chunks)
+        ..where((c) => c.channelId.equals(channelId) & c.messageId.isNotNull() & c.messageId.isBiggerThanValue(0)))
+        .get();
+
+      final Map<String, ChunkData> primaryChunkByFile = {};
+      for (final c in channelChunks) {
+        if (c.fileId == null) continue;
+        final existing = primaryChunkByFile[c.fileId!];
+        if (existing == null || (c.chunkIndex ?? 0) < (existing.chunkIndex ?? 0)) {
+          primaryChunkByFile[c.fileId!] = c;
+        }
+      }
+
+      if (primaryChunkByFile.isNotEmpty) {
+        final files = await (db.select(db.files)..where((f) => f.id.isIn(primaryChunkByFile.keys.toList()))).get();
+        final Map<int, FileData> msgToFile = {};
+        for (final file in files) {
+          if (file.createdAt != null && file.createdAt!.isAfter(cutoff)) continue;
+          final c = primaryChunkByFile[file.id];
+          if (c?.messageId != null) {
+            msgToFile[c!.messageId!] = file;
+          }
+        }
+
+        final fileMsgIds = msgToFile.keys.toList();
+        final missingFiles = <FileData>[];
+        for (var i = 0; i < fileMsgIds.length; i += 100) {
+          final batch = fileMsgIds.sublist(i, i + 100 > fileMsgIds.length ? fileMsgIds.length : i + 100);
+          try {
+            final res = await client.getMessages(channelId, batch);
+            if (res['@type'] == 'messages') {
+              final msgs = res['messages'] as List<dynamic>?;
+              if (msgs != null && msgs.length == batch.length) {
+                for (var j = 0; j < batch.length; j++) {
+                  if (msgs[j] == null) {
+                    final f = msgToFile[batch[j]];
+                    if (f != null) missingFiles.add(f);
+                  }
+                }
+              }
+            }
+          } catch (e) {
+            AppLogger.warning('RealtimeSync: File reconciliation getMessages failed for $channelId: $e');
+          }
+        }
+
+        if (missingFiles.isNotEmpty) {
+          final missingIds = missingFiles.map((f) => f.id).toList();
+          for (final f in missingFiles) {
+            if (f.thumbnailPath != null) {
+              try {
+                final tf = File(f.thumbnailPath!);
+                if (await tf.exists()) await tf.delete();
+              } catch (_) {}
+            }
+          }
+          await db.transaction(() async {
+            await (db.delete(db.chunks)..where((c) => c.fileId.isIn(missingIds))).go();
+            await (db.delete(db.thumbnails)..where((t) => t.fileId.isIn(missingIds))).go();
+            await (db.delete(db.fileTags)..where((ft) => ft.fileId.isIn(missingIds))).go();
+            await (db.delete(db.photoFaces)..where((pf) => pf.fileId.isIn(missingIds))).go();
+            await (db.delete(db.filePlaces)..where((fp) => fp.fileId.isIn(missingIds))).go();
+            await (db.delete(db.files)..where((f) => f.id.isIn(missingIds))).go();
+          });
+          dbChanged = true;
+          AppLogger.info('RealtimeSync: Purged ${missingIds.length} deleted file(s) from channel $channelId');
+        }
+      }
+    } catch (e) {
+      AppLogger.warning('RealtimeSync: _reconcileDeletedItemsInChannel error: $e');
+    }
+
+    return dbChanged;
   }
 
   /// Processes a single Telegram message from a storage channel.
@@ -256,10 +446,20 @@ class RealtimeSyncService {
                 unawaited(telegram.deleteMessages(chatId, [msgId], revoke: true));
               } catch (_) {}
             }
-            return;
+            return false;
           }
 
           final existingFolder = await (db.select(db.folders)..where((f) => f.id.equals(folderId))).getSingleOrNull();
+
+          // Respect permanent deletion tombstones
+          final settingsRepo = _ref.read(settingsRepositoryProvider);
+          final deletedFoldersJson = await settingsRepo.getSetting('tombstone_deleted_folders');
+          if (deletedFoldersJson != null) {
+            final deletedSet = Set<String>.from(jsonDecode(deletedFoldersJson) as List);
+            if (deletedSet.contains(folderId)) {
+              return false;
+            }
+          }
 
           final int? tsSeconds = manifest['ts'] as int?;
           final int? msgDate = msg['date'] as int?;
@@ -301,6 +501,7 @@ class RealtimeSyncService {
               isFavorite: drift.Value(existingFolder != null ? (existingFolder.isFavorite || isFolderFav) : isFolderFav),
               createdAt: drift.Value(folderCreatedAt),
               updatedAt: drift.Value(DateTime.now()),
+              deletedAt: drift.Value(existingFolder?.deletedAt),
             ),
           );
 
@@ -322,6 +523,16 @@ class RealtimeSyncService {
         } else {
           final fileId = manifest['id'] as String;
           final existingFile = await (db.select(db.files)..where((f) => f.id.equals(fileId))).getSingleOrNull();
+
+          // Respect permanent deletion tombstones
+          final settingsRepo = _ref.read(settingsRepositoryProvider);
+          final deletedFilesJson = await settingsRepo.getSetting('tombstone_deleted_files');
+          if (deletedFilesJson != null) {
+            final deletedSet = Set<String>.from(jsonDecode(deletedFilesJson) as List);
+            if (deletedSet.contains(fileId)) {
+              return false;
+            }
+          }
 
           final dekBase64 = manifest['k'] as String?;
           final ctrIvBase64 = manifest['iv'] as String?;
@@ -392,6 +603,7 @@ class RealtimeSyncService {
               sha256Hash: drift.Value(wrappedDekString),
               createdAt: drift.Value(fileCreatedAt),
               updatedAt: drift.Value(DateTime.now()),
+              deletedAt: drift.Value(existingFile?.deletedAt),
               photoTakenAt: drift.Value(photoTakenAt),
               duration: drift.Value(durationVal),
             ),
@@ -492,12 +704,30 @@ class RealtimeSyncService {
             AppLogger.info('RealtimeSync: Marked file ${file.id} as deleted (Manifest $messageId deleted remotely)');
           }
         }
+
+        // Find if this message ID belongs to a folder manifest
+        final folderManifests = await (db.select(db.manifestMessages)
+          ..where((m) => m.channelId.equals(chatId) & m.telegramMessageId.equals(messageId)))
+          .get();
+
+        for (final m in folderManifests) {
+          final folderId = m.id.startsWith('folder_') ? m.id.substring('folder_'.length) : m.id;
+          await (db.delete(db.manifestMessages)..where((mm) => mm.id.equals(m.id))).go();
+          final count = await (db.delete(db.folders)..where((f) => f.id.equals(folderId))).go();
+          if (count > 0) {
+            dbChanged = true;
+            AppLogger.info('RealtimeSync: Deleted folder $folderId (Manifest $messageId deleted remotely)');
+          }
+        }
       }
 
       if (dbChanged) {
         _ref.read(dbRebuildVersionProvider.notifier).update((state) => state + 1);
         _ref.invalidate(folderContentsProvider);
         _ref.invalidate(trashedItemsProvider);
+        _ref.invalidate(exploreDataProvider);
+        _ref.invalidate(allMediaFilesProvider);
+        _ref.invalidate(allMediaFoldersProvider);
       }
     } catch (e, s) {
       AppLogger.error('RealtimeSyncService: Error handling deleted messages', e, s);

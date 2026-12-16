@@ -74,7 +74,18 @@ class FolderScanner {
               )
             : _ref.read(telegramServiceProvider.notifier);
 
-        await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
+        final sentMsg = await telegram.uploadDocument(chatId, tempFile.path, caption: manifestCaption);
+        final msgId = await telegram.waitForPermanentMessageId(sentMsg);
+        if (msgId != null) {
+          await _db.into(_db.manifestMessages).insertOnConflictUpdate(
+            ManifestMessagesCompanion.insert(
+              id: folderId,
+              channelId: drift.Value(chatId),
+              telegramMessageId: drift.Value(msgId),
+              manifestVersion: const drift.Value(1),
+            ),
+          );
+        }
       }
     } catch (e) {
       debugPrint("FolderScanner: Failed to upload folder manifest: $e");

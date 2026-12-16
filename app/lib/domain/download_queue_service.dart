@@ -296,21 +296,48 @@ class DownloadQueueService {
       try {
         Map<String, dynamic>? message;
         try {
-          message = await telegramClient.getMessage(dbChunk.channelId!, dbChunk.messageId!);
-        } catch (e) {
-          AppLogger.warning('DownloadQueue: getMessage failed for chunk ${dbChunk.chunkIndex} (msg ${dbChunk.messageId}), trying getMessages with openChat: $e');
+          final res = await telegramClient.getMessage(dbChunk.channelId!, dbChunk.messageId!);
+          if (res['@type'] != 'error') {
+            message = res;
+          }
+        } catch (_) {}
+
+        if (message == null) {
           try {
             await telegramClient.openChat(dbChunk.channelId!);
             final res = await telegramClient.getMessages(dbChunk.channelId!, [dbChunk.messageId!]);
             final messages = res['messages'] as List<dynamic>?;
-            if (messages != null && messages.isNotEmpty && messages.first != null) {
+            if (messages != null && messages.isNotEmpty && messages.first != null && messages.first['@type'] != 'error') {
               message = messages.first as Map<String, dynamic>;
-            } else {
-              throw Exception('Message ${dbChunk.messageId} not found on Telegram server');
+            }
+          } catch (_) {}
+        }
+
+        if (message == null) {
+          try {
+            final history = await telegramClient.sendRequest({
+              '@type': 'getChatHistory',
+              'chat_id': dbChunk.channelId!,
+              'from_message_id': dbChunk.messageId!,
+              'offset': -2,
+              'limit': 5,
+              'only_local': false,
+            });
+            final msgs = history['messages'] as List<dynamic>?;
+            final match = msgs?.firstWhere(
+              (m) => m != null && m['id'] == dbChunk.messageId!,
+              orElse: () => null,
+            );
+            if (match != null) {
+              message = match as Map<String, dynamic>;
             }
           } catch (e2) {
-            throw Exception('Chunk message fetch failed: getMessage ($e), getMessages ($e2)');
+            AppLogger.warning('DownloadQueue: getChatHistory fallback failed for chunk ${dbChunk.chunkIndex}: $e2');
           }
+        }
+
+        if (message == null) {
+          throw Exception('Chunk message ${dbChunk.messageId} not found on Telegram server');
         }
 
         final content = message['content'];

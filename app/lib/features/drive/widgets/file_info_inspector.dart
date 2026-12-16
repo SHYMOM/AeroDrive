@@ -13,6 +13,7 @@ import '../../../data/db/database.dart';
 import '../../../domain/activity/activity_service.dart';
 import '../../../domain/drive_operations_service.dart';
 import '../../../domain/folder_download_service.dart';
+import '../../../domain/sync/config_sync_service.dart';
 import '../../../domain/sync/realtime_sync_service.dart';
 import '../../gallery/thumbnail_service.dart';
 import '../../settings/webdav_settings_dialog.dart';
@@ -205,6 +206,7 @@ class _FileInfoInspectorState extends ConsumerState<FileInfoInspector> {
         final fileRepo = ref.read(fileRepositoryProvider);
         await fileRepo.softDelete(file.id);
         await ref.read(activityServiceProvider).recordTrash(file: file);
+        ref.read(configSyncServiceProvider).syncConfigToChannel();
         ref.read(selectedFileForInspectorProvider.notifier).state = null;
         ref.invalidate(folderContentsProvider);
         if (widget.isModal && mounted) {
@@ -251,6 +253,7 @@ class _FileInfoInspectorState extends ConsumerState<FileInfoInspector> {
         final folderRepo = ref.read(folderRepositoryProvider);
         await folderRepo.trashFolder(folder.id);
         await ref.read(activityServiceProvider).recordTrash(folder: folder);
+        ref.read(configSyncServiceProvider).syncConfigToChannel();
         ref.read(selectedFolderForInspectorProvider.notifier).state = null;
         ref.invalidate(folderContentsProvider);
         if (widget.isModal && mounted) {

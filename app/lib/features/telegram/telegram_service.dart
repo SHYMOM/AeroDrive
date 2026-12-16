@@ -1047,6 +1047,27 @@ class TelegramService extends StateNotifier<TelegramAuthState> {
     }
   }
 
+  /// Waits for TDLib `updateMessageSendSucceeded` when [msgObj] has a pending `sending_state`,
+  /// returning the permanent Telegram server message ID instead of the temporary client ID.
+  Future<int?> waitForPermanentMessageId(Map<String, dynamic> msgObj, {Duration timeout = const Duration(seconds: 10)}) async {
+    final tempId = msgObj['id'] as int?;
+    if (tempId == null) return null;
+    if (msgObj['sending_state'] == null) return tempId;
+    try {
+      final confirmed = await tdlibEvents.firstWhere((e) {
+        if (e['@type'] == 'updateMessageSendSucceeded') {
+          final oldId = e['old_message_id'] as int?;
+          final m = e['message'] as Map<String, dynamic>?;
+          return oldId == tempId || m?['id'] == tempId;
+        }
+        return false;
+      }).timeout(timeout);
+      return confirmed['message']?['id'] as int? ?? tempId;
+    } catch (_) {
+      return tempId;
+    }
+  }
+
   Future<void> addProxy({
     required String server,
     required int port,

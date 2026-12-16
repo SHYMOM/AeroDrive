@@ -37,6 +37,8 @@ class ShareRegistryEntry {
   final List<int> messageIds; // Includes chunk messages and manifest message ID for revocation
   final DateTime createdAt;
   final bool revoked;
+  final String? sourceId; // Original Drive file/folder ID for live sync & auto-revocation
+  final String? manifestKeyBase64; // Owner-only manifest key for live folder updates
 
   ShareRegistryEntry({
     required this.id,
@@ -47,6 +49,8 @@ class ShareRegistryEntry {
     required this.messageIds,
     required this.createdAt,
     required this.revoked,
+    this.sourceId,
+    this.manifestKeyBase64,
   });
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +62,8 @@ class ShareRegistryEntry {
     'message_ids': messageIds,
     'created_at': createdAt.millisecondsSinceEpoch,
     'revoked': revoked,
+    if (sourceId != null) 'source_id': sourceId,
+    if (manifestKeyBase64 != null) 'manifest_key': manifestKeyBase64,
   };
 
   factory ShareRegistryEntry.fromJson(Map<String, dynamic> json) => ShareRegistryEntry(
@@ -69,6 +75,8 @@ class ShareRegistryEntry {
     messageIds: (json['message_ids'] as List).cast<int>(),
     createdAt: DateTime.fromMillisecondsSinceEpoch(json['created_at'] as int),
     revoked: json['revoked'] as bool? ?? false,
+    sourceId: json['source_id'] as String?,
+    manifestKeyBase64: json['manifest_key'] as String?,
   );
 }
 
@@ -1066,6 +1074,8 @@ class ShareService {
       messageIds: allForwardedMessageIds, // Tiny pointer containing chunk & manifest msg IDs
       createdAt: DateTime.now(),
       revoked: false,
+      sourceId: file?.id ?? folder?.id,
+      manifestKeyBase64: !hasPassword ? base64Url.encode(keyBytes) : null,
     ));
     await _updateShareRegistry(registry);
 
@@ -2316,6 +2326,385 @@ class ShareService {
     // Remove the tiny pointer from the Config Channel Registry
     registry.removeAt(entryIndex);
     await _updateShareRegistry(registry);
+  }
+
+  /// Automatically revokes shares or removes deleted files/subfolders from active
+  /// shared folder manifests in the Public Share Channel when source items are deleted.
+  Future<void> handleSourceItemsDeleted({
+    List<String> fileIds = const [],
+    List<String> folderIds = const [],
+  }) async {
+    if (fileIds.isEmpty && folderIds.isEmpty) return;
+    final deletedFileSet = fileIds.toSet();
+    final deletedFolderSet = folderIds.toSet();
+
+    try {
+      final registry = await getShareRegistry();
+      if (registry.isEmpty) return;
+
+      final telegram = _ref.read(telegramServiceProvider.notifier);
+      if (telegram.authState != TelegramAuthState.ready) return;
+
+      var registryChanged = false;
+      final List<String> toRevokeIds = [];
+
+      for (final entry in registry) {
+        if (entry.revoked || entry.sourceId == null) continue;
+
+        // If the root shared file or folder itself was deleted -> revoke entire share
+        if ((!entry.isFolder && deletedFileSet.contains(entry.sourceId)) ||
+            (entry.isFolder && deletedFolderSet.contains(entry.sourceId))) {
+          toRevokeIds.add(entry.id);
+          continue;
+        }
+
+        // If a shared folder has a stored manifestKey, prune deleted child items from its manifest
+        if (entry.isFolder && entry.manifestKeyBase64 != null) {
+          try {
+            final keyBytes = base64Url.decode(entry.manifestKeyBase64!);
+            final manifest = await _fetchAndDecryptShareManifest(telegram, entry.channelId, entry.manifestMessageId, keyBytes);
+            if (manifest == null || manifest['folder'] == null) continue;
+
+            final List<int> removedChunkMsgIds = [];
+            final changed = _pruneManifestTree(
+              manifest['folder'] as Map<String, dynamic>,
+              deletedFileSet,
+              deletedFolderSet,
+              removedChunkMsgIds,
+            );
+
+            if (changed) {
+              if (removedChunkMsgIds.isNotEmpty) {
+                for (var i = 0; i < removedChunkMsgIds.length; i += 100) {
+                  final batch = removedChunkMsgIds.sublist(
+                    i,
+                    i + 100 > removedChunkMsgIds.length ? removedChunkMsgIds.length : i + 100,
+                  );
+                  try {
+                    await telegram.sendRequest({
+                      "@type": "deleteMessages",
+                      "chat_id": entry.channelId,
+                      "message_ids": batch,
+                      "revoke": true,
+                    });
+                  } catch (_) {}
+                }
+                entry.messageIds.removeWhere((id) => removedChunkMsgIds.contains(id));
+              }
+
+              await _updateEncryptedShareManifest(
+                telegram,
+                entry.channelId,
+                entry.manifestMessageId,
+                manifest,
+                keyBytes,
+              );
+              registryChanged = true;
+              AppLogger.info('ShareService: Pruned deleted items from shared folder "${entry.name}"');
+            }
+          } catch (e) {
+            AppLogger.warning('ShareService: Failed to prune shared folder ${entry.id}: $e');
+          }
+        }
+      }
+
+      for (final shareId in toRevokeIds) {
+        try {
+          await revokeShare(shareId);
+          AppLogger.info('ShareService: Auto-revoked share $shareId because source item was deleted');
+        } catch (e) {
+          AppLogger.warning('ShareService: Failed to auto-revoke share $shareId: $e');
+        }
+      }
+
+      if (registryChanged && toRevokeIds.isEmpty) {
+        await _updateShareRegistry(registry);
+      }
+    } catch (e) {
+      AppLogger.warning('ShareService: handleSourceItemsDeleted error: $e');
+    }
+  }
+
+  /// Automatically copy-forwards a newly uploaded file into any active shared folder
+  /// that contains it (or an ancestor folder), updating the shared manifest in-place
+  /// with the same encryption key so existing share links receive the new file.
+  Future<void> syncNewFileToActiveFolderShares(String fileId) async {
+    try {
+      final db = _ref.read(databaseProvider);
+      final file = await (db.select(db.files)..where((f) => f.id.equals(fileId))).getSingleOrNull();
+      if (file == null || file.folderId == null || file.deletedAt != null) return;
+
+      final registry = await getShareRegistry();
+      final activeFolderShares = registry.where((e) => !e.revoked && e.isFolder && e.sourceId != null && e.manifestKeyBase64 != null).toList();
+      if (activeFolderShares.isEmpty) return;
+
+      // Walk ancestor folder chain from file.folderId up to root
+      final List<FolderData> ancestorChain = [];
+      String? currentId = file.folderId;
+      final Set<String> visited = {};
+      while (currentId != null && visited.add(currentId)) {
+        final folder = await (db.select(db.folders)..where((f) => f.id.equals(currentId!))).getSingleOrNull();
+        if (folder == null) break;
+        ancestorChain.add(folder);
+        currentId = folder.parentId;
+      }
+
+      final ancestorIds = ancestorChain.map((f) => f.id).toSet();
+      final matchingShares = activeFolderShares.where((e) => ancestorIds.contains(e.sourceId)).toList();
+      if (matchingShares.isEmpty) return;
+
+      final chunks = await (db.select(db.chunks)
+        ..where((c) => c.fileId.equals(file.id))
+        ..orderBy([(c) => drift.OrderingTerm.asc(c.chunkIndex)])
+      ).get();
+      if (chunks.isEmpty) return;
+
+      final telegram = _ref.read(telegramServiceProvider.notifier);
+      if (telegram.authState != TelegramAuthState.ready) return;
+
+      final keyAndIv = await _decryptFileDekAndIv(file);
+      final dekBytes = keyAndIv[0];
+      final ctrIvBytes = keyAndIv[1];
+
+      var registryChanged = false;
+
+      for (final entry in matchingShares) {
+        try {
+          final keyBytes = base64Url.decode(entry.manifestKeyBase64!);
+          final manifest = await _fetchAndDecryptShareManifest(telegram, entry.channelId, entry.manifestMessageId, keyBytes);
+          if (manifest == null || manifest['folder'] == null) continue;
+
+          // Forward chunks to the share channel in batches of 100
+          final Map<int, int> forwardedMapping = {};
+          final Map<int, List<ChunkData>> channelChunkGroups = {};
+          for (final c in chunks) {
+            if (c.channelId != null && c.messageId != null) {
+              channelChunkGroups.putIfAbsent(c.channelId!, () => []).add(c);
+            }
+          }
+
+          final List<int> newForwardedIds = [];
+          for (final grp in channelChunkGroups.entries) {
+            final sourceChatId = grp.key;
+            final chanChunks = grp.value;
+            for (var i = 0; i < chanChunks.length; i += 100) {
+              final batchChunks = chanChunks.sublist(i, i + 100 > chanChunks.length ? chanChunks.length : i + 100);
+              final batchMsgIds = batchChunks.map((c) => c.messageId!).toList();
+              List<int> batchNewIds = [];
+              try {
+                final fwd = await telegram.sendRequest({
+                  "@type": "forwardMessages",
+                  "chat_id": entry.channelId,
+                  "from_chat_id": sourceChatId,
+                  "message_ids": batchMsgIds,
+                  "send_copy": true,
+                });
+                if (fwd['@type'] == 'error') {
+                  batchNewIds = await _resendChunksDirect(telegram, sourceChatId, batchMsgIds, entry.channelId, batchChunks);
+                } else {
+                  batchNewIds = await _waitForMessagesSend(telegram, fwd['messages'] ?? []);
+                }
+              } catch (_) {
+                batchNewIds = await _resendChunksDirect(telegram, sourceChatId, batchMsgIds, entry.channelId, batchChunks);
+              }
+
+              for (var j = 0; j < batchChunks.length && j < batchNewIds.length; j++) {
+                forwardedMapping[batchChunks[j].chunkIndex ?? (i + j)] = batchNewIds[j];
+                newForwardedIds.add(batchNewIds[j]);
+              }
+            }
+          }
+
+          final fileJson = {
+            'id': file.id,
+            'name': file.name,
+            'size': file.size,
+            'mime_type': file.mimeType,
+            'dek': base64Encode(dekBytes!),
+            'ctr_iv': ctrIvBytes != null ? base64Encode(ctrIvBytes) : null,
+            'chunks': List.generate(chunks.length, (idx) => {
+              'index': chunks[idx].chunkIndex,
+              'size': chunks[idx].size,
+              'message_id': forwardedMapping[chunks[idx].chunkIndex ?? idx],
+              'channel_id': entry.channelId,
+            }),
+          };
+
+          // Build relative path from entry.sourceId down to file.folderId
+          final rootIdx = ancestorChain.indexWhere((f) => f.id == entry.sourceId);
+          final relativeFolders = ancestorChain.sublist(0, rootIdx).reversed.toList();
+          _insertFileIntoManifestTree(manifest['folder'] as Map<String, dynamic>, relativeFolders, fileJson);
+
+          await _updateEncryptedShareManifest(
+            telegram,
+            entry.channelId,
+            entry.manifestMessageId,
+            manifest,
+            keyBytes,
+          );
+
+          entry.messageIds.addAll(newForwardedIds);
+          registryChanged = true;
+          AppLogger.info('ShareService: Auto-synced new file "${file.name}" into shared folder "${entry.name}"');
+        } catch (e) {
+          AppLogger.warning('ShareService: Failed to sync new file ${file.id} to share ${entry.id}: $e');
+        }
+      }
+
+      if (registryChanged) {
+        await _updateShareRegistry(registry);
+      }
+    } catch (e) {
+      AppLogger.warning('ShareService: syncNewFileToActiveFolderShares error: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>?> _fetchAndDecryptShareManifest(
+    TelegramService telegram,
+    int channelId,
+    int manifestMessageId,
+    List<int> keyBytes,
+  ) async {
+    await telegram.openChat(channelId);
+    Map<String, dynamic>? msg;
+    try {
+      final res = await telegram.getMessages(channelId, [manifestMessageId]);
+      final list = res['messages'] as List<dynamic>?;
+      if (list != null && list.isNotEmpty && list.first != null && list.first['@type'] != 'error') {
+        msg = list.first as Map<String, dynamic>;
+      }
+    } catch (_) {}
+
+    if (msg == null) {
+      try {
+        final history = await telegram.sendRequest({
+          "@type": "getChatHistory",
+          "chat_id": channelId,
+          "from_message_id": manifestMessageId,
+          "offset": -2,
+          "limit": 5,
+          "only_local": false,
+        });
+        final msgs = history['messages'] as List<dynamic>?;
+        msg = msgs?.firstWhere((m) => m != null && m['id'] == manifestMessageId, orElse: () => null) as Map<String, dynamic>?;
+      } catch (_) {}
+    }
+
+    final text = msg?['content']?['text']?['text'] as String?;
+    if (text == null || !text.contains('SHARE_MANIFEST_v1')) return null;
+    final cipher = text.split('\n').lastWhere((l) => l.trim().isNotEmpty).trim();
+    final jsonStr = await _decryptData(cipher, keyBytes);
+    return jsonDecode(jsonStr) as Map<String, dynamic>;
+  }
+
+  Future<void> _updateEncryptedShareManifest(
+    TelegramService telegram,
+    int channelId,
+    int manifestMessageId,
+    Map<String, dynamic> manifest,
+    List<int> keyBytes,
+  ) async {
+    final encryptedBase64 = await _encryptData(jsonEncode(manifest), keyBytes);
+    final fullText = '⚠️ AeroDrive Share Manifest [SHARE_MANIFEST_v1] ⚠️\n'
+        'DO NOT DELETE OR EDIT THIS MESSAGE\n\n'
+        '$encryptedBase64';
+    await telegram.sendRequest({
+      "@type": "editMessageText",
+      "chat_id": channelId,
+      "message_id": manifestMessageId,
+      "input_message_content": {
+        "@type": "inputMessageText",
+        "text": {
+          "@type": "formattedText",
+          "text": fullText,
+          "entities": [],
+        },
+        "disable_web_page_preview": true,
+        "clear_draft": true,
+      },
+    });
+  }
+
+  bool _pruneManifestTree(
+    Map<String, dynamic> node,
+    Set<String> deletedFileIds,
+    Set<String> deletedFolderIds,
+    List<int> removedChunkMsgIds,
+  ) {
+    var changed = false;
+
+    void collectNodeChunkIds(Map<String, dynamic> n) {
+      for (final f in (n['files'] as List? ?? [])) {
+        for (final c in (f['chunks'] as List? ?? [])) {
+          final mid = c['message_id'] as int?;
+          if (mid != null) removedChunkMsgIds.add(mid);
+        }
+      }
+      for (final s in (n['subfolders'] as List? ?? [])) {
+        collectNodeChunkIds(s as Map<String, dynamic>);
+      }
+    }
+
+    final files = (node['files'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final keptFiles = <Map<String, dynamic>>[];
+    for (final f in files) {
+      if (deletedFileIds.contains(f['id'])) {
+        changed = true;
+        for (final c in (f['chunks'] as List? ?? [])) {
+          final mid = c['message_id'] as int?;
+          if (mid != null) removedChunkMsgIds.add(mid);
+        }
+      } else {
+        keptFiles.add(f);
+      }
+    }
+    node['files'] = keptFiles;
+
+    final subs = (node['subfolders'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final keptSubs = <Map<String, dynamic>>[];
+    for (final sub in subs) {
+      if (deletedFolderIds.contains(sub['id'])) {
+        changed = true;
+        collectNodeChunkIds(sub);
+      } else {
+        if (_pruneManifestTree(sub, deletedFileIds, deletedFolderSetOrEmpty(deletedFolderIds), removedChunkMsgIds)) {
+          changed = true;
+        }
+        keptSubs.add(sub);
+      }
+    }
+    node['subfolders'] = keptSubs;
+    return changed;
+  }
+
+  Set<String> deletedFolderSetOrEmpty(Set<String> s) => s;
+
+  void _insertFileIntoManifestTree(
+    Map<String, dynamic> rootNode,
+    List<FolderData> relativePath,
+    Map<String, dynamic> fileJson,
+  ) {
+    var current = rootNode;
+    for (final folder in relativePath) {
+      final subs = (current['subfolders'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+      current['subfolders'] = subs;
+      var match = subs.where((s) => s['id'] == folder.id).firstOrNull;
+      if (match == null) {
+        match = {
+          'id': folder.id,
+          'name': folder.name,
+          'files': <Map<String, dynamic>>[],
+          'subfolders': <Map<String, dynamic>>[],
+        };
+        subs.add(match);
+      }
+      current = match;
+    }
+
+    final files = (current['files'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    files.removeWhere((f) => f['id'] == fileJson['id']);
+    files.add(fileJson);
+    current['files'] = files;
   }
 
   /// Fallback when forwardMessages fails (e.g., 400 error from archived channels).
